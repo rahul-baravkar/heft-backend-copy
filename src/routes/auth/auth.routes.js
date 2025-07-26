@@ -1,11 +1,11 @@
 import express from 'express'
 
 import { logger } from '../../logger/index.js'
-import { ContactModel, UserModel } from '../../models/index.js'
+import { UserModel } from '../../models/index.js'
 import { asyncHandler } from '../../utils/index.js'
+import { validate } from '../../middlewares/index.js'
 import { AuthController } from '../../controllers/index.js'
 import {
-  ContactService,
   HashService,
   MailgenService,
   NotificationService,
@@ -14,32 +14,23 @@ import {
   UserService,
 } from '../../services/index.js'
 import {
-  userLoginValidator,
-  verifyEmailAndCreatePassowordValidator,
-  userRegisterValidator,
-  userEmailValidator,
+  loginValidator,
+  passwordValidator,
+  registerValidator,
+  emailValidator,
   tokenValidator,
-  fullNameValidator,
 } from '../../validators/auth/user.validators.js'
-import {
-  uploader,
-  validate,
-  verifyJWT,
-  verifyPermission,
-} from '../../middlewares/index.js'
 
 const authRoutes = express.Router()
-const userService = new UserService(UserModel)
-const tokenService = new TokenService()
 const hashService = new HashService()
-const notificationService = new NotificationService()
-const mailgenService = new MailgenService()
+const tokenService = new TokenService()
 const uploadService = new UploadService()
-const contactService = new ContactService(ContactModel)
+const userService = new UserService(UserModel)
+const mailgenService = new MailgenService()
+const notificationService = new NotificationService()
 
 const authController = new AuthController(
   userService,
-  contactService,
   tokenService,
   hashService,
   notificationService,
@@ -50,30 +41,28 @@ const authController = new AuthController(
 
 authRoutes.post(
   '/register',
-  userRegisterValidator,
+  registerValidator,
   validate,
   asyncHandler((req, res, next) => authController.register(req, res, next))
 )
 
 authRoutes.post(
-  '/verifyEmailAndCreatePassword',
-  verifyEmailAndCreatePassowordValidator,
+  '/verify-email',
+  passwordValidator,
   validate,
-  asyncHandler((req, res, next) =>
-    authController.verifyEmailAndCreatePassword(req, res, next)
-  )
+  asyncHandler((req, res, next) => authController.verifyEmail(req, res, next))
 )
 
 authRoutes.post(
   '/login',
-  userLoginValidator,
+  loginValidator,
   validate,
   asyncHandler((req, res, next) => authController.login(req, res, next))
 )
 
 authRoutes.post(
-  '/forgotPassword',
-  userEmailValidator,
+  '/forgot-password',
+  emailValidator,
   validate,
   asyncHandler((req, res, next) =>
     authController.forgotPassword(req, res, next)
@@ -81,57 +70,17 @@ authRoutes.post(
 )
 
 authRoutes.post(
-  '/resetPassword',
-  verifyEmailAndCreatePassowordValidator,
+  '/reset-password',
+  passwordValidator,
   validate,
   asyncHandler((req, res, next) => authController.resetPassword(req, res, next))
 )
 
 authRoutes.post(
-  '/self',
+  '/me',
   tokenValidator,
   validate,
-  asyncHandler((req, res, next) => authController.self(req, res, next))
-)
-
-authRoutes.patch(
-  '/uploadProfilePicture',
-  verifyJWT,
-  uploader.single('avatar'),
-  asyncHandler((req, res) => authController.uploadProfilePicture(req, res))
-)
-
-authRoutes.patch(
-  '/updateFullName',
-  verifyJWT,
-  fullNameValidator,
-  asyncHandler((req, res) => authController.updateFullName(req, res))
-)
-
-authRoutes.post(
-  '/contact',
-  asyncHandler((req, res) => authController.contact(req, res))
-)
-
-authRoutes.get(
-  '/admin/users',
-  verifyJWT,
-  verifyPermission(['Admin']),
-  asyncHandler((req, res) => authController.getAllUsers(req, res))
-)
-
-authRoutes.get(
-  '/admin/contact',
-  verifyJWT,
-  verifyPermission(['Admin']),
-  asyncHandler((req, res) => authController.getAllContact(req, res))
-)
-
-authRoutes.post(
-  '/admin/invitation',
-  verifyJWT,
-  verifyPermission(['Admin']),
-  asyncHandler((req, res) => authController.invitation(req, res))
+  asyncHandler((req, res, next) => authController.me(req, res, next))
 )
 
 export default authRoutes

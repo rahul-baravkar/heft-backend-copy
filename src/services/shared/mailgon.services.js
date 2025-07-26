@@ -1,5 +1,4 @@
 import Mailgen from 'mailgen'
-
 import { ENV } from '../../config/index.js'
 
 class MailgenService {
@@ -7,60 +6,63 @@ class MailgenService {
     this.mailGenerator = new Mailgen({
       theme: 'default',
       product: {
-        name: ENV.PROJECT_NAME,
+        name: ENV.APP_NAME,
         link: ENV.FRONTEND_URL,
-        logo: ENV.LOGO,
+        logo: ENV.APP_LOGO,
       },
     })
   }
 
-  verificationEmailHTML({ name, link }) {
-    var email = {
+  generateEmail({
+    name,
+    intro,
+    actionText,
+    actionLink,
+    actionInstructions,
+    outro,
+  }) {
+    const email = {
       body: {
         name,
-        intro: `Welcome to ${ENV.PROJECT_NAME} We're very excited to have you on board.`,
+        intro,
         action: {
-          instructions: `We are happy you signed up for ${ENV.PROJECT_NAME}. To start exploring the ${ENV.PROJECT_NAME} App, please confirm your email address and create password by clicking below link:`,
+          instructions: actionInstructions,
           button: {
-            color: 'blue',
-            text: 'Verify Email',
-            link,
+            color: '#007BFF',
+            text: actionText,
+            link: actionLink,
           },
         },
-        outro:
-          "Need help, or have questions? Just reply to this email, we'd love to help.",
+        outro,
       },
     }
 
-    var emailHTML = this.mailGenerator.generate(email)
-    var emailText = this.mailGenerator.generatePlaintext(email)
+    return {
+      emailHTML: this.mailGenerator.generate(email),
+      emailText: this.mailGenerator.generatePlaintext(email),
+    }
+  }
 
-    return { emailHTML, emailText }
+  verificationEmailHTML({ name, link }) {
+    return this.generateEmail({
+      name,
+      intro: `Welcome to ${ENV.APP_NAME}! We're thrilled to have you join us.`,
+      actionInstructions: `To start using ${ENV.APP_NAME}, please confirm your email address by clicking the button below.`,
+      actionText: 'Verify Email',
+      actionLink: link,
+      outro: `Need help? Just reply to this email — we're here for you.`,
+    })
   }
 
   resetPasswordEmailHTML({ name, link }) {
-    var email = {
-      body: {
-        name,
-        intro: `We received a request to reset your password on ${ENV.PROJECT_NAME}.`,
-        action: {
-          instructions:
-            "Click the button below to reset your password. If you didn't make this request, please ignore this email. The link below remain active for 1 hours.",
-          button: {
-            color: 'blue',
-            text: 'Reset Password',
-            link,
-          },
-        },
-        outro:
-          "If you have any questions, please don't hesitate to contact us.",
-      },
-    }
-
-    var emailHTML = this.mailGenerator.generate(email)
-    var emailText = this.mailGenerator.generatePlaintext(email)
-
-    return { emailHTML, emailText }
+    return this.generateEmail({
+      name,
+      intro: `We received a request to reset your ${ENV.APP_NAME} account password.`,
+      actionInstructions: `Click the button below to reset your password. This link will expire in 1 hour.`,
+      actionText: 'Reset Password',
+      actionLink: link,
+      outro: `Didn't request this? You can safely ignore this email.`,
+    })
   }
 
   contactEmailHTML({ contact }) {
@@ -68,43 +70,42 @@ class MailgenService {
 
     const emailContent = {
       body: {
-        intro: `A new contact submission was received on ${ENV.PROJECT_NAME}.`,
+        intro: `📬 New contact submission received on ${ENV.APP_NAME}.`,
         table: {
           data: [
             {
-              ['First Name']: firstName || 'N/A',
-              ['Last Name']: lastName || 'N/A',
+              'First Name': firstName || 'N/A',
+              'Last Name': lastName || 'N/A',
               Email: email || 'N/A',
+              'Interest Area': interestArea || 'N/A',
               Message: message || 'No message provided',
-              ['Interest Area']: interestArea,
             },
           ],
           columns: {
             customWidth: {
-              ['First Name']: '10%',
-              ['Last Name']: '10%',
+              'First Name': '10%',
+              'Last Name': '10%',
               Email: '20%',
-              ['Interest Area']: '20%',
+              'Interest Area': '20%',
               Message: '40%',
             },
             customAlignment: {
-              ['First Name']: 'left',
-              ['Last Name']: 'left',
+              'First Name': 'left',
+              'Last Name': 'left',
               Email: 'left',
-              ['Interest Area']: 'left',
+              'Interest Area': 'left',
               Message: 'left',
             },
           },
         },
-        outro:
-          'You can follow up with the user directly if needed. This is an automated message.',
+        outro: `You can follow up with the user directly. This is an automated message.`,
       },
     }
 
-    const emailHTML = this.mailGenerator.generate(emailContent)
-    const emailText = this.mailGenerator.generatePlaintext(emailContent)
-
-    return { emailHTML, emailText }
+    return {
+      emailHTML: this.mailGenerator.generate(emailContent),
+      emailText: this.mailGenerator.generatePlaintext(emailContent),
+    }
   }
 }
 

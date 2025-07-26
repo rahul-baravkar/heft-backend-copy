@@ -5,9 +5,7 @@ import HashService from './shared/hash.services.js'
 import NotificationService from './shared/notification.services.js'
 import MailgenService from './shared/mailgon.services.js'
 import UploadService from './shared/upload.services.js'
-
-import TemplateService from './app/template.services.js'
-import ContactService from './app/contact.services.js'
+import configureGoogleStrategy from './shared/google.services.js'
 
 export {
   UserService,
@@ -16,6 +14,5 @@ export {
   NotificationService,
   MailgenService,
   UploadService,
-  TemplateService,
-  ContactService,
+  configureGoogleStrategy,
 }
