@@ -93,51 +93,67 @@ class AuthController {
 
   async verifyEmail(req, res) {
     const { password, token } = req.body
-    const userPayload = this.verifyTokenOrThrow(
-      token,
-      'email verification token'
-    )
 
-    const existingUser = await this.userService.getUserByEmail(
-      userPayload.email
+    const decodedToken = this.tokenService.verifyToken(token)
+    if (
+      !decodedToken?.user ||
+      !decodedToken?.user?.email ||
+      !decodedToken?.user?.fullName
     )
-    if (existingUser.isVerified) {
-      throw new ApiError(409, 'User is already verified.')
-    }
+      throw new ApiError(400, 'The token provided is invalid or expired.')
+
+    if ((decodedToken?.exp || 0) * 1000 < Date.now())
+      throw new ApiError(
+        400,
+        'We are sorry, but your token has expired. Please request a new token to proceed.'
+      )
+
+    const existedUser = await this.userService.getUserByEmail(
+      decodedToken?.user?.email
+    )
+    if (existedUser)
+      throw new ApiError(409, 'User with email already exists.', [])
 
     const hashedPassword = await this.hashService.hashData(password)
 
-    const updatedUser = await this.userService.updateUser(existingUser._id, {
+    const user = await this.userService.createUser({
+      email: decodedToken.user.email,
+      fullName: decodedToken.user.fullName,
       password: hashedPassword,
       isVerified: true,
-    })
-
-    const accessToken = await this.tokenService.signToken({
-      user: {
-        _id: updatedUser._id,
-        email: updatedUser.email,
-        fullName: updatedUser.fullName,
-      },
+      userLoginType: UserLoginType.EMAIL_PASSWORD,
     })
 
     this.logger.info({
       msg: MSG.AUTH.USER_VERIFIED,
-      data: {
-        userId: updatedUser._id,
-        fullName: updatedUser.fullName,
-        email: updatedUser.email,
+      data: { userId: user._id, fullName: user.fullName, email: user.fullName },
+    })
+
+    const accessToken = await this.tokenService.signToken({
+      user: {
+        _id: user._id,
+        email: user.email,
+        fullName: user.fullName,
       },
     })
 
-    return res
-      .status(201)
-      .json(
-        new ApiResponse(
-          201,
-          this.buildUserResponse(updatedUser, accessToken),
-          'Email verified and password created successfully.'
-        )
+    return res.status(201).json(
+      new ApiResponse(
+        201,
+        {
+          user: {
+            _id: user._id,
+            email: user.email,
+            fullName: user.fullName,
+            avatar: user.avatar,
+            role: user.role,
+            pricingModel: user.pricingModel,
+          },
+          token: accessToken,
+        },
+        'Your email has been successfully verified, and your password has been created.'
       )
+    )
   }
 
   async login(req, res) {
@@ -146,13 +162,8 @@ class AuthController {
     const user = await this.userService.getUserByEmail(email)
     if (!user) throw new ApiError(401, 'User not found.')
 
-    if (!user.isVerified) {
-      throw new ApiError(403, 'Please verify your account before logging in.')
-    }
-
-    if (user.userLoginType !== UserLoginType.EMAIL_PASSWORD) {
+    if (user.userLoginType !== UserLoginType.EMAIL_PASSWORD)
       throw new ApiError(404, 'Please log in using Google.')
-    }
 
     const isMatch = await this.hashService.hashCompare(password, user.password)
     if (!isMatch) throw new ApiError(400, 'Invalid credentials.')
@@ -182,9 +193,6 @@ class AuthController {
     const user = await this.userService.getUserByEmail(email)
 
     if (!user) throw new ApiError(409, 'User does not exist.')
-    if (!user.isVerified) {
-      throw new ApiError(403, 'Please verify your account first.')
-    }
 
     const token = await this.tokenService.signToken(
       {
@@ -231,9 +239,6 @@ class AuthController {
 
     const user = await this.userService.getUserByEmail(userPayload.email)
     if (!user) throw new ApiError(409, 'User not found.')
-    if (!user.isVerified) {
-      throw new ApiError(403, 'Account not verified.')
-    }
 
     const hashedPassword = await this.hashService.hashData(password)
     await this.userService.updateUser(user._id, { password: hashedPassword })
@@ -268,9 +273,6 @@ class AuthController {
 
     const user = await this.userService.getUserByEmail(userPayload.email)
     if (!user) throw new ApiError(409, 'User not found.')
-    if (!user.isVerified) {
-      throw new ApiError(403, 'Account not verified.')
-    }
 
     this.logger.info({
       msg: MSG.AUTH.SELF,

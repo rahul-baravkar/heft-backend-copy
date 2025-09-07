@@ -1,35 +1,37 @@
 import { body } from 'express-validator'
 
+const createNotEmptyMessage = (field) => `${field} is required`
+
 const emailField = body('email')
   .trim()
   .notEmpty()
-  .withMessage('Email is required')
+  .withMessage(createNotEmptyMessage('Email'))
   .isEmail()
   .withMessage('Email is invalid')
 
 const passwordField = body('password')
   .trim()
   .notEmpty()
-  .withMessage('Password is required')
+  .withMessage(createNotEmptyMessage('Password'))
   .isLength({ min: 6 })
   .withMessage('Password must be at least 6 characters long')
 
 const confirmPasswordField = body('confirmPassword')
   .trim()
   .notEmpty()
-  .withMessage('Confirm password is required')
+  .withMessage(createNotEmptyMessage('Confirm password'))
   .custom((value, { req }) => value === req.body.password)
   .withMessage('Passwords do not match')
 
 const tokenField = body('token')
   .trim()
   .notEmpty()
-  .withMessage('Token is required')
+  .withMessage(createNotEmptyMessage('Token'))
 
-const nameField = body('name')
+const nameField = body('fullName')
   .trim()
   .notEmpty()
-  .withMessage('Name is required')
+  .withMessage(createNotEmptyMessage('Name'))
   .isLength({ min: 3 })
   .withMessage('Name must be at least 3 characters long')
 

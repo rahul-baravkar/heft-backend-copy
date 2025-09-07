@@ -28,7 +28,8 @@ const configureGoogleStrategy = () => {
               email: profile?.emails[0]?.value,
               fullName: profile?.displayName,
               avatar: { url: profile?.photos[0]?.value },
-              password: '',
+              password: null,
+              isVerified: true,
               userLoginType: UserLoginType.GOOGLE,
             })
           }
