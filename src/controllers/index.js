@@ -1,3 +1,5 @@
 import AuthController from './auth/auth.controllers.js'
 
-export { AuthController }
+import AssistantController from './ai/assistant.controllers.js'
+
+export { AuthController, AssistantController }

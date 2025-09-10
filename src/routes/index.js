@@ -1,3 +1,5 @@
 import authRoutes from './auth/auth.routes.js'
 
-export { authRoutes }
+import assistantRoutes from './ai/assistant.routes.js'
+
+export { authRoutes, assistantRoutes }

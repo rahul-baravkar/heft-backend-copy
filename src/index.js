@@ -12,7 +12,7 @@ import { ApiError, asyncHandler } from './utils/index.js'
 import { ApiResponse } from './utils/index.js'
 import { errorHandler, morganMiddleware } from './middlewares/index.js'
 
-import { authRoutes } from './routes/index.js'
+import { authRoutes, assistantRoutes } from './routes/index.js'
 import { UserModel } from './models/index.js'
 import { TokenService } from './services/index.js'
 
@@ -105,6 +105,7 @@ class ServerApp {
     this.app.get('/auth/google/callback', this.googleCallback)
 
     this.app.use('/api/v1/auth', authRoutes)
+    this.app.use('/api/v1/assistant', assistantRoutes)
 
     this.app.use(errorHandler)
   }

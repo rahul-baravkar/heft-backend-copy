@@ -52,7 +52,7 @@ class AuthController {
   async register(req, res) {
     const { email, fullName } = req.body
 
-    const existingUser = await this.userService.getUserByEmail(email)
+    const existingUser = await this.userService.getByEmail(email)
     if (existingUser) {
       throw new ApiError(409, 'User with this email already exists.')
     }
@@ -68,16 +68,21 @@ class AuthController {
       link,
     })
 
-    await this.notificationService.send({
-      to: email,
-      subject: 'Verify Email and Create Password',
-      text: emailText,
-      html: emailHTML,
-    })
+    if (ENV.NODE_ENV === 'production') {
+      await this.notificationService.send({
+        to: email,
+        subject: 'Verify Email and Create Password',
+        text: emailText,
+        html: emailHTML,
+      })
+    }
 
     this.logger.info({
       msg: MSG.AUTH.USER_REGISTERED,
-      data: { email, fullName },
+      data: {
+        email,
+        fullName,
+      },
     })
 
     return res
@@ -85,7 +90,7 @@ class AuthController {
       .json(
         new ApiResponse(
           200,
-          { fullName, email },
+          { fullName, email, ...(ENV.NODE_ENV === 'development' && { link }) },
           'Verification email sent successfully.'
         )
       )
@@ -108,7 +113,7 @@ class AuthController {
         'We are sorry, but your token has expired. Please request a new token to proceed.'
       )
 
-    const existedUser = await this.userService.getUserByEmail(
+    const existedUser = await this.userService.getByEmail(
       decodedToken?.user?.email
     )
     if (existedUser)
@@ -116,7 +121,7 @@ class AuthController {
 
     const hashedPassword = await this.hashService.hashData(password)
 
-    const user = await this.userService.createUser({
+    const user = await this.userService.create({
       email: decodedToken.user.email,
       fullName: decodedToken.user.fullName,
       password: hashedPassword,
@@ -159,7 +164,7 @@ class AuthController {
   async login(req, res) {
     const { email, password } = req.body
 
-    const user = await this.userService.getUserByEmail(email)
+    const user = await this.userService.getByEmail(email)
     if (!user) throw new ApiError(401, 'User not found.')
 
     if (user.userLoginType !== UserLoginType.EMAIL_PASSWORD)
@@ -190,7 +195,7 @@ class AuthController {
 
   async forgotPassword(req, res) {
     const { email } = req.body
-    const user = await this.userService.getUserByEmail(email)
+    const user = await this.userService.getByEmail(email)
 
     if (!user) throw new ApiError(409, 'User does not exist.')
 
@@ -213,35 +218,38 @@ class AuthController {
       }
     )
 
-    await this.notificationService.send({
-      to: email,
-      subject: `Reset Your ${ENV.APP_NAME} Password`,
-      text: emailText,
-      html: emailHTML,
-    })
+    if (ENV.NODE_ENV === 'production') {
+      await this.notificationService.send({
+        to: email,
+        subject: `Reset Your ${ENV.APP_NAME} Password`,
+        text: emailText,
+        html: emailHTML,
+      })
+    }
 
     this.logger.info({ msg: MSG.AUTH.FORGOT_PASSWORD, data: { email } })
 
-    return res
-      .status(200)
-      .json(
-        new ApiResponse(
-          200,
-          { email: user.email },
-          'Reset password link sent successfully.'
-        )
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          email: user.email,
+          ...(ENV.NODE_ENV === 'development' && { link }),
+        },
+        'Reset password link sent successfully.'
       )
+    )
   }
 
   async resetPassword(req, res) {
     const { password, token } = req.body
     const userPayload = this.verifyTokenOrThrow(token, 'reset password token')
 
-    const user = await this.userService.getUserByEmail(userPayload.email)
+    const user = await this.userService.getByEmail(userPayload.email)
     if (!user) throw new ApiError(409, 'User not found.')
 
     const hashedPassword = await this.hashService.hashData(password)
-    await this.userService.updateUser(user._id, { password: hashedPassword })
+    await this.userService.update(user._id, { password: hashedPassword })
 
     const accessToken = await this.tokenService.signToken({
       user: {
@@ -271,7 +279,7 @@ class AuthController {
     const { token } = req.body
     const userPayload = this.verifyTokenOrThrow(token, 'auth token')
 
-    const user = await this.userService.getUserByEmail(userPayload.email)
+    const user = await this.userService.getByEmail(userPayload.email)
     if (!user) throw new ApiError(409, 'User not found.')
 
     this.logger.info({
