@@ -3,25 +3,23 @@ class UserService {
     this.userModel = userModel
   }
 
-  async getUserById(userId) {
-    return await this.userModel.findById(userId)
+  async getById(id) {
+    return await this.userModel.findById(id)
   }
 
-  async getUserByEmail(email) {
+  async getByEmail(email) {
     return await this.userModel.findOne({ email })
   }
 
-  async createUser(user) {
-    return await this.userModel.create(user)
+  async create(data) {
+    return await this.userModel.create(data)
   }
 
-  async updateUser(userId, updatedUser) {
-    return await this.userModel.findByIdAndUpdate(userId, updatedUser, {
-      new: true,
-    })
+  async update(id, data) {
+    return await this.userModel.findByIdAndUpdate(id, data, { new: true })
   }
 
-  async getAllUsers() {
+  async all() {
     return await this.userModel.find().sort({ createdAt: -1 })
   }
 }

@@ -13,27 +13,25 @@ class MailgenService {
     })
   }
 
-  generateEmail({
-    name,
-    intro,
-    actionText,
-    actionLink,
-    actionInstructions,
-    outro,
-  }) {
+  generateEmail(params) {
+    const { name, intro, actionText, actionLink, actionInstructions, outro } =
+      params
     const email = {
       body: {
-        name,
-        intro,
-        action: {
-          instructions: actionInstructions,
-          button: {
-            color: '#007BFF',
-            text: actionText,
-            link: actionLink,
-          },
-        },
-        outro,
+        name: name || '',
+        intro: intro || '',
+        action:
+          actionText && actionLink
+            ? {
+                instructions: actionInstructions || '',
+                button: {
+                  color: '#007BFF',
+                  text: actionText || '',
+                  link: actionLink || '',
+                },
+              }
+            : null,
+        outro: outro || '',
       },
     }
 

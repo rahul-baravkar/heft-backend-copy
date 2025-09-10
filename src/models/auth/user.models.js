@@ -1,9 +1,8 @@
 import { model, Schema } from 'mongoose'
 
 import {
-  AvailablePricingModels,
+  AvailableUserLoginTypes,
   AvailableUserRoles,
-  PricingModel,
   UserRoles,
 } from '../../constants/index.js'
 
@@ -11,58 +10,39 @@ const userShecma = new Schema(
   {
     fullName: {
       type: String,
-      require: true,
+      required: [true, 'Full name is required'],
+      trim: true,
     },
-
     email: {
       type: String,
-      required: true,
+      required: [true, 'Email is required'],
       unique: true,
+      trim: true,
     },
-
     role: {
       type: String,
-      enum: AvailableUserRoles,
+      enum: {
+        values: AvailableUserRoles,
+        message: 'Invalid user role',
+      },
       default: UserRoles.USER,
     },
-
-    password: {
-      type: String,
-      required: false,
-    },
-
-    pricingModel: {
-      type: String,
-      enum: AvailablePricingModels,
-      default: PricingModel.FREE,
-    },
-
-    avatar: {
-      type: {
-        url: String,
-      },
-      required: false,
-    },
-
+    password: { type: String, default: null },
+    avatar: { type: { url: String, _id: false } },
     userLoginType: {
       type: String,
-      required: true,
+      required: [true, 'Login type is required'],
+      enum: {
+        values: AvailableUserLoginTypes,
+        message: 'Invalid login type',
+      },
     },
-
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-
-    invitationCount: {
-      type: Number,
-      default: 0,
-    },
+    isVerified: { type: Boolean, default: false },
   },
 
   { timestamps: true }
 )
 
-const UserModel = model('User', userShecma)
+const UserModel = model('User', userShecma, 'users')
 
 export default UserModel

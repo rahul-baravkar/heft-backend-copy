@@ -20,5 +20,6 @@ export const PricingModel = {
 
 export const AvailableUserRoles = Object.values(UserRoles)
 export const AvailablePricingModels = Object.values(PricingModel)
+export const AvailableUserLoginTypes = Object.values(UserLoginType)
 
 export { MSG, URLS }

@@ -31,7 +31,7 @@ const tokenField = body('token')
 const nameField = body('fullName')
   .trim()
   .notEmpty()
-  .withMessage(createNotEmptyMessage('Name'))
+  .withMessage(createNotEmptyMessage('Full Name'))
   .isLength({ min: 3 })
   .withMessage('Name must be at least 3 characters long')
 
