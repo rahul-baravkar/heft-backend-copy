@@ -1,27 +1,25 @@
 class UserService {
-  constructor(userModel) {
-    this.userModel = userModel
+  constructor(model) {
+    this.model = model
+  }
+  async findById(id) {
+    return await this.model.findById(id)
   }
 
-  async getById(id) {
-    return await this.userModel.findById(id)
-  }
-
-  async getByEmail(email) {
-    return await this.userModel.findOne({ email })
+  async findByEmail(email) {
+    return await this.model.findOne({ email })
   }
 
   async create(data) {
-    return await this.userModel.create(data)
+    return await this.model.create(data)
   }
 
-  async update(id, data) {
-    return await this.userModel.findByIdAndUpdate(id, data, { new: true })
+  async updateById(id, data) {
+    return await this.model.findByIdAndUpdate(id, data, { new: true })
   }
 
-  async all() {
-    return await this.userModel.find().sort({ createdAt: -1 })
+  async findAll() {
+    return await this.model.find().sort({ createdAt: -1 })
   }
 }
-
 export default UserService

@@ -2,10 +2,10 @@ import express from 'express'
 
 import { logger } from '../../logger/index.js'
 import { asyncHandler } from '../../utils/index.js'
+import { LLMServices } from '../../services/index.js'
 import { validate } from '../../middlewares/index.js'
 import { AssistantController } from '../../controllers/index.js'
 import { responseValidator } from '../../validators/ai/assistant.validators.js'
-import { LLMServices } from '../../services/index.js'
 
 const assistantRoutes = express.Router()
 const chatBot = new LLMServices(logger)

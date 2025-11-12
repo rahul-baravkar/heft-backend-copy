@@ -1,4 +1,5 @@
 import Mailgen from 'mailgen'
+
 import { ENV } from '../../config/index.js'
 
 class MailgenService {
@@ -16,7 +17,8 @@ class MailgenService {
   generateEmail(params) {
     const { name, intro, actionText, actionLink, actionInstructions, outro } =
       params
-    const email = {
+
+    const emailBody = {
       body: {
         name: name || '',
         intro: intro || '',
@@ -26,8 +28,8 @@ class MailgenService {
                 instructions: actionInstructions || '',
                 button: {
                   color: '#007BFF',
-                  text: actionText || '',
-                  link: actionLink || '',
+                  text: actionText,
+                  link: actionLink,
                 },
               }
             : null,
@@ -36,30 +38,30 @@ class MailgenService {
     }
 
     return {
-      emailHTML: this.mailGenerator.generate(email),
-      emailText: this.mailGenerator.generatePlaintext(email),
+      emailHTML: this.mailGenerator.generate(emailBody),
+      emailText: this.mailGenerator.generatePlaintext(emailBody),
     }
   }
 
   verificationEmailHTML({ name, link }) {
     return this.generateEmail({
       name,
-      intro: `Welcome to ${ENV.APP_NAME}! We're thrilled to have you join us.`,
-      actionInstructions: `To start using ${ENV.APP_NAME}, please confirm your email address by clicking the button below.`,
+      intro: `Welcome to ${ENV.APP_NAME}! We're excited to have you on board.`,
+      actionInstructions: `To get started with ${ENV.APP_NAME}, please verify your email address by clicking the button below.`,
       actionText: 'Verify Email',
       actionLink: link,
-      outro: `Need help? Just reply to this email — we're here for you.`,
+      outro: `Have questions? Reply to this email and we'll be happy to help.`,
     })
   }
 
   resetPasswordEmailHTML({ name, link }) {
     return this.generateEmail({
       name,
-      intro: `We received a request to reset your ${ENV.APP_NAME} account password.`,
-      actionInstructions: `Click the button below to reset your password. This link will expire in 1 hour.`,
+      intro: `You requested to reset your ${ENV.APP_NAME} password.`,
+      actionInstructions: `Click the button below to set a new password. This link expires in 1 hour.`,
       actionText: 'Reset Password',
       actionLink: link,
-      outro: `Didn't request this? You can safely ignore this email.`,
+      outro: `If you didn't make this request, please ignore this email.`,
     })
   }
 
@@ -68,7 +70,7 @@ class MailgenService {
 
     const emailContent = {
       body: {
-        intro: `📬 New contact submission received on ${ENV.APP_NAME}.`,
+        intro: `📬 New contact form submission received via ${ENV.APP_NAME}.`,
         table: {
           data: [
             {
@@ -96,7 +98,7 @@ class MailgenService {
             },
           },
         },
-        outro: `You can follow up with the user directly. This is an automated message.`,
+        outro: `Follow up directly with the user if needed. This is an automated notification.`,
       },
     }
 

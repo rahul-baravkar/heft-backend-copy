@@ -6,15 +6,13 @@ import { Strategy } from 'passport-google-oauth20'
 
 import { ENV } from './config/index.js'
 import { connectDB } from './db/index.js'
-import { MSG, UserLoginType } from './constants/index.js'
 import { logger } from './logger/index.js'
-import { ApiError, asyncHandler } from './utils/index.js'
-import { ApiResponse } from './utils/index.js'
-import { errorHandler, morganMiddleware } from './middlewares/index.js'
-
-import { authRoutes, assistantRoutes } from './routes/index.js'
 import { UserModel } from './models/index.js'
 import { TokenService } from './services/index.js'
+import { MSG, UserLoginType } from './constants/index.js'
+import { authRoutes, assistantRoutes } from './routes/index.js'
+import { ApiResponse, ApiError, asyncHandler } from './utils/index.js'
+import { errorHandler, morganMiddleware } from './middlewares/index.js'
 
 class ServerApp {
   constructor() {

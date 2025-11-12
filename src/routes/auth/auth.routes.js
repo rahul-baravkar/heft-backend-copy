@@ -1,9 +1,10 @@
 import express from 'express'
 
-import { AuthController } from '../../controllers/index.js'
 import { logger } from '../../logger/index.js'
 import { UserModel } from '../../models/index.js'
+import { asyncHandler } from '../../utils/index.js'
 import { validate } from '../../middlewares/index.js'
+import { AuthController } from '../../controllers/index.js'
 import {
   HashService,
   MailgenService,
@@ -12,7 +13,7 @@ import {
   UploadService,
   UserService,
 } from '../../services/index.js'
-import { asyncHandler } from '../../utils/index.js'
+
 import {
   emailValidator,
   loginValidator,
