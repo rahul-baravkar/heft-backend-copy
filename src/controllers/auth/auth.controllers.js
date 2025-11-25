@@ -1,6 +1,12 @@
 import { ENV } from '../../config/index.js'
 import { ApiError, ApiResponse } from '../../utils/index.js'
-import { MSG, URLS, UserLoginType } from '../../constants/index.js'
+import {
+  ERROR_MESSAGE,
+  MSG,
+  NODE_ENV,
+  URLS,
+  USER_LOGIN_TYPE,
+} from '../../constants/index.js'
 
 class AuthController {
   constructor(
@@ -9,20 +15,18 @@ class AuthController {
     hashService,
     notificationService,
     mailgenService,
-    uploadService,
     logger
   ) {
-    this.userSvc = userService
-    this.tokenSvc = tokenService
-    this.hashSvc = hashService
-    this.notificationSvc = notificationService
-    this.mailgenSvc = mailgenService
-    this.uploadSvc = uploadService
-    this.log = logger
+    this.userService = userService
+    this.tokenService = tokenService
+    this.hashService = hashService
+    this.notificationService = notificationService
+    this.mailgenService = mailgenService
+    this.logger = logger
   }
 
   verifyTokenOrThrow(token, ctx = 'token') {
-    const decoded = this.tokenSvc.verifyToken(token)
+    const decoded = this.tokenService.verifyToken(token)
     const isExpired = (decoded?.exp || 0) * 1000 < Date.now()
 
     if (!decoded?.user || isExpired) {
@@ -48,25 +52,27 @@ class AuthController {
 
   async register(req, res) {
     const { email, fullName } = req.body
+    this.logger.info({
+      msg: MSG.AUTH.USER_RESISTER,
+      data: { email, fullName },
+    })
 
-    const existingUser = await this.userSvc.findByEmail(email)
-    if (existingUser) {
-      throw new ApiError(409, 'User with this email already exists.')
-    }
+    const existingUser = await this.userService.findByEmail(email)
+    if (existingUser) throw new ApiError(409, ERROR_MESSAGE.CONFLICT)
 
-    const token = await this.tokenSvc.signToken(
+    const token = awaitthis.tokenService.signToken(
       { user: { fullName, email } },
       '10m'
     )
 
     const link = `${ENV.FRONTEND_URL}${URLS.createPasswordUrl}?token=${token}`
-    const { emailHTML, emailText } = this.mailgenSvc.verificationEmailHTML({
+    const { emailHTML, emailText } = this.mailgenService.verificationEmailHTML({
       name: fullName,
       link,
     })
 
-    if (ENV.NODE_ENV === 'production') {
-      await this.notificationSvc.send({
+    if (ENV.NODE_ENV === NODE_ENV.PRODUCTION) {
+      awaitthis.notificationService.send({
         to: email,
         subject: 'Verify Email and Create Password',
         text: emailText,
@@ -74,55 +80,42 @@ class AuthController {
       })
     }
 
-    this.log.info({
-      msg: MSG.AUTH.USER_REGISTERED,
-      data: { email, fullName },
-    })
-
-    return res
-      .status(200)
-      .json(
-        new ApiResponse(
-          200,
-          { fullName, email, ...(ENV.NODE_ENV === 'development' && { link }) },
-          'Verification email sent successfully.'
-        )
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          fullName,
+          email,
+          ...(ENV.NODE_ENV === NODE_ENV.DEVELOPMENT && { link }),
+        },
+        'Verification email sent successfully.'
       )
+    )
   }
 
   async verifyEmail(req, res) {
     const { password, token } = req.body
+    this.logger.info({ msg: MSG.AUTH.USER_EMAIL_VERIFY })
 
-    const decoded = this.tokenSvc.verifyToken(token)
-    if (!decoded?.user || !decoded?.user?.email || !decoded?.user?.fullName)
-      throw new ApiError(400, 'The token provided is invalid or expired.')
+    const decodedUser = this.verifyTokenOrThrow(
+      token,
+      'email verification token'
+    )
 
-    if ((decoded?.exp || 0) * 1000 < Date.now())
-      throw new ApiError(
-        400,
-        'We are sorry, but your token has expired. Please request a new token to proceed.'
-      )
+    const existingUser = await this.userService.findByEmail(decodedUser.email)
+    if (existingUser) throw new ApiError(409, ERROR_MESSAGE.CONFLICT)
 
-    const existingUser = await this.userSvc.findByEmail(decoded?.user?.email)
-    if (existingUser)
-      throw new ApiError(409, 'User with email already exists.', [])
+    const hashedPwd = awaitthis.hashService.hashData(password)
 
-    const hashedPwd = await this.hashSvc.hashData(password)
-
-    const user = await this.userSvc.create({
-      email: decoded.user.email,
-      fullName: decoded.user.fullName,
+    const user = await this.userService.create({
+      email: decodedUser.email,
+      fullName: decodedUser.fullName,
       password: hashedPwd,
       isVerified: true,
-      userLoginType: UserLoginType.EMAIL_PASSWORD,
+      userLoginType: USER_LOGIN_TYPE.EMAIL_PASSWORD,
     })
 
-    this.log.info({
-      msg: MSG.AUTH.USER_VERIFIED,
-      data: { userId: user._id, fullName: user.fullName, email: user.email },
-    })
-
-    const accessToken = await this.tokenSvc.signToken({
+    const accessToken = awaitthis.tokenService.signToken({
       user: {
         _id: user._id,
         email: user.email,
@@ -144,22 +137,22 @@ class AuthController {
   async login(req, res) {
     const { email, password } = req.body
 
-    const user = await this.userSvc.findByEmail(email)
-    if (!user) throw new ApiError(401, 'User not found.')
-
-    if (user.userLoginType !== UserLoginType.EMAIL_PASSWORD)
-      throw new ApiError(404, 'Please log in using Google.')
-
-    const isMatch = await this.hashSvc.hashCompare(password, user.password)
-    if (!isMatch) throw new ApiError(400, 'Invalid credentials.')
-
-    const accessToken = await this.tokenSvc.signToken({
-      user: { _id: user._id, email: user.email, fullName: user.fullName },
+    this.logger.info({
+      msg: MSG.AUTH.USER_LOGIN,
+      data: { email },
     })
 
-    this.log.info({
-      msg: MSG.AUTH.USER_LOGGED_IN,
-      data: { userId: user._id, fullName: user.fullName, email: user.email },
+    const user = await this.userService.findByEmail(email)
+    if (!user) throw new ApiError(404, ERROR_MESSAGE.NOT_FOUND)
+
+    if (user.userLoginType !== USER_LOGIN_TYPE.EMAIL_PASSWORD)
+      throw new ApiError(404, ERROR_MESSAGE.LOGIN_WITH_GOOGLE)
+
+    const isMatch = await this.hashService.hashCompare(password, user.password)
+    if (!isMatch) throw new ApiError(400, ERROR_MESSAGE.INVALID_CREDENTIALS)
+
+    const accessToken = await this.tokenService.signToken({
+      user: { _id: user._id, email: user.email, fullName: user.fullName },
     })
 
     return res
@@ -175,11 +168,12 @@ class AuthController {
 
   async forgotPassword(req, res) {
     const { email } = req.body
-    const user = await this.userSvc.findByEmail(email)
+    this.logger.info({ msg: MSG.AUTH.FORGOT_PASSWORD, data: { email } })
 
-    if (!user) throw new ApiError(409, 'User does not exist.')
+    const user = await this.userService.findByEmail(email)
+    if (!user) throw new ApiError(404, ERROR_MESSAGE.NOT_FOUND)
 
-    const token = await this.tokenSvc.signToken(
+    const token = awaitthis.tokenService.signToken(
       {
         user: {
           email: user.email,
@@ -191,21 +185,21 @@ class AuthController {
     )
 
     const link = `${ENV.FRONTEND_URL}${URLS.resetPasswordUrl}?token=${token}`
-    const { emailHTML, emailText } = this.mailgenSvc.resetPasswordEmailHTML({
-      name: user.fullName,
-      link,
-    })
+    const { emailHTML, emailText } = this.mailgenService.resetPasswordEmailHTML(
+      {
+        name: user.fullName,
+        link,
+      }
+    )
 
     if (ENV.NODE_ENV === 'production') {
-      await this.notificationSvc.send({
+      awaitthis.notificationService.send({
         to: email,
         subject: `Reset Your ${ENV.APP_NAME} Password`,
         text: emailText,
         html: emailHTML,
       })
     }
-
-    this.log.info({ msg: MSG.AUTH.FORGOT_PASSWORD, data: { email } })
 
     return res.status(200).json(
       new ApiResponse(
@@ -221,25 +215,22 @@ class AuthController {
 
   async resetPassword(req, res) {
     const { password, token } = req.body
+    this.logger.info({ msg: MSG.AUTH.RESET_PASSWORD })
+
     const payload = this.verifyTokenOrThrow(token, 'reset password token')
 
-    const user = await this.userSvc.findByEmail(payload.email)
+    const user = await this.userService.findByEmail(payload.email)
     if (!user) throw new ApiError(409, 'User not found.')
 
-    const hashedPwd = await this.hashSvc.hashData(password)
-    await this.userSvc.updateById(user._id, { password: hashedPwd })
+    const hashedPwd = awaitthis.hashService.hashData(password)
+    await this.userService.updateById(user._id, { password: hashedPwd })
 
-    const accessToken = await this.tokenSvc.signToken({
+    const accessToken = awaitthis.tokenService.signToken({
       user: {
         _id: user._id,
         email: user.email,
         fullName: user.fullName,
       },
-    })
-
-    this.log.info({
-      msg: MSG.AUTH.RESET_PASSWORD,
-      data: { userId: user._id, email: user.email },
     })
 
     return res
@@ -255,15 +246,12 @@ class AuthController {
 
   async me(req, res) {
     const { token } = req.body
+    this.logger.info({ msg: MSG.AUTH.ME })
+
     const payload = this.verifyTokenOrThrow(token, 'auth token')
 
-    const user = await this.userSvc.findByEmail(payload.email)
-    if (!user) throw new ApiError(409, 'User not found.')
-
-    this.log.info({
-      msg: MSG.AUTH.SELF,
-      data: { userId: user._id, email: user.email },
-    })
+    const user = await this.userService.findByEmail(payload.email)
+    if (!user) throw new ApiError(401, ERROR_MESSAGE.JWT_EXPIRED)
 
     return res
       .status(200)

@@ -10,7 +10,6 @@ import {
   MailgenService,
   NotificationService,
   TokenService,
-  UploadService,
   UserService,
 } from '../../services/index.js'
 
@@ -26,7 +25,6 @@ const authRoutes = express.Router()
 
 const hashService = new HashService()
 const tokenService = new TokenService()
-const uploadService = new UploadService()
 const userService = new UserService(UserModel)
 const mailgenService = new MailgenService()
 const notificationService = new NotificationService()
@@ -37,7 +35,6 @@ const authController = new AuthController(
   hashService,
   notificationService,
   mailgenService,
-  uploadService,
   logger
 )
 

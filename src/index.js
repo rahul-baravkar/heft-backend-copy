@@ -1,7 +1,9 @@
 import cors from 'cors'
 import express from 'express'
 import passport from 'passport'
+import { Server } from 'socket.io'
 import session from 'express-session'
+import { createServer } from 'node:http'
 import { Strategy } from 'passport-google-oauth20'
 
 import { ENV } from './config/index.js'
@@ -9,19 +11,38 @@ import { connectDB } from './db/index.js'
 import { logger } from './logger/index.js'
 import { UserModel } from './models/index.js'
 import { TokenService } from './services/index.js'
-import { MSG, UserLoginType } from './constants/index.js'
-import { authRoutes, assistantRoutes } from './routes/index.js'
+import { MSG, USER_LOGIN_TYPE } from './constants/index.js'
 import { ApiResponse, ApiError, asyncHandler } from './utils/index.js'
 import { errorHandler, morganMiddleware } from './middlewares/index.js'
+import { authRoutes } from './routes/index.js'
 
 class ServerApp {
   constructor() {
     this.app = express()
     this.tokenService = new TokenService()
+    this.server = createServer(this.app)
+    this.io = new Server(this.server, {
+      cors: {
+        origin: '*',
+        methods: ['GET', 'POST'],
+        credentials: true,
+      },
+      transports: ['websocket'],
+    })
 
+    this.connectIO()
     this.initializeMiddlewares()
     this.initializePassport()
     this.initializeRoutes()
+  }
+
+  connectIO() {
+    this.io.on('connection', (socket) => {
+      logger.info({ msg: 'USER CONNECTED', socketId: socket.id })
+      socket.on('disconnect', () => {
+        logger.info({ msg: 'User disconnected', socketId: socket.id })
+      })
+    })
   }
 
   initializeMiddlewares() {
@@ -103,8 +124,6 @@ class ServerApp {
     this.app.get('/auth/google/callback', this.googleCallback)
 
     this.app.use('/api/v1/auth', authRoutes)
-    this.app.use('/api/v1/assistant', assistantRoutes)
-
     this.app.use(errorHandler)
   }
 
@@ -143,7 +162,7 @@ class ServerApp {
     const newUserData = {
       ...userData,
       isVerified: true,
-      userLoginType: UserLoginType.GOOGLE,
+      userLoginType: USER_LOGIN_TYPE.GOOGLE,
     }
     await UserModel.create(newUserData)
     return await UserModel.findOne({ email: userData.email }).lean()
@@ -163,7 +182,7 @@ class ServerApp {
       await connectDB()
       logger.info({ msg: MSG.DB_CONNECTED })
 
-      this.app.listen(PORT, () => {
+      this.server.listen(PORT, () => {
         logger.info({ msg: `Server listening on http://localhost:${PORT}` })
       })
     } catch (error) {
@@ -178,9 +197,15 @@ class ServerApp {
   getApp() {
     return this.app
   }
+
+  getIO() {
+    return this.io
+  }
 }
 
 const serverApp = new ServerApp()
 await serverApp.start()
 
 export default serverApp.getApp()
+
+export const io = serverApp.getIO()
