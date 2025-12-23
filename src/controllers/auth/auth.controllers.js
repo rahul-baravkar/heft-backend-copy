@@ -60,7 +60,7 @@ class AuthController {
     const existingUser = await this.userService.findByEmail(email)
     if (existingUser) throw new ApiError(409, ERROR_MESSAGE.CONFLICT)
 
-    const token = awaitthis.tokenService.signToken(
+    const token = await this.tokenService.signToken(
       { user: { fullName, email } },
       '10m'
     )
@@ -72,7 +72,7 @@ class AuthController {
     })
 
     if (ENV.NODE_ENV === NODE_ENV.PRODUCTION) {
-      awaitthis.notificationService.send({
+      await this.notificationService.send({
         to: email,
         subject: 'Verify Email and Create Password',
         text: emailText,
@@ -105,7 +105,7 @@ class AuthController {
     const existingUser = await this.userService.findByEmail(decodedUser.email)
     if (existingUser) throw new ApiError(409, ERROR_MESSAGE.CONFLICT)
 
-    const hashedPwd = awaitthis.hashService.hashData(password)
+    const hashedPwd = await this.hashService.hashData(password)
 
     const user = await this.userService.create({
       email: decodedUser.email,
@@ -115,7 +115,7 @@ class AuthController {
       userLoginType: USER_LOGIN_TYPE.EMAIL_PASSWORD,
     })
 
-    const accessToken = awaitthis.tokenService.signToken({
+    const accessToken = await this.tokenService.signToken({
       user: {
         _id: user._id,
         email: user.email,
@@ -173,7 +173,7 @@ class AuthController {
     const user = await this.userService.findByEmail(email)
     if (!user) throw new ApiError(404, ERROR_MESSAGE.NOT_FOUND)
 
-    const token = awaitthis.tokenService.signToken(
+    const token = await this.tokenService.signToken(
       {
         user: {
           email: user.email,
@@ -192,8 +192,8 @@ class AuthController {
       }
     )
 
-    if (ENV.NODE_ENV === 'production') {
-      awaitthis.notificationService.send({
+    if (ENV.NODE_ENV === NODE_ENV.PRODUCTION) {
+      await this.notificationService.send({
         to: email,
         subject: `Reset Your ${ENV.APP_NAME} Password`,
         text: emailText,
@@ -222,10 +222,10 @@ class AuthController {
     const user = await this.userService.findByEmail(payload.email)
     if (!user) throw new ApiError(409, 'User not found.')
 
-    const hashedPwd = awaitthis.hashService.hashData(password)
+    const hashedPwd = await this.hashService.hashData(password)
     await this.userService.updateById(user._id, { password: hashedPwd })
 
-    const accessToken = awaitthis.tokenService.signToken({
+    const accessToken = await this.tokenService.signToken({
       user: {
         _id: user._id,
         email: user.email,
