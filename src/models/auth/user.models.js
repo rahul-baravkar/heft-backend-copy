@@ -13,13 +13,6 @@ const userShecma = new Schema(
       required: [true, 'Full name is required'],
       trim: true,
     },
-    phoneNumber: {
-      type: String,
-      // required: [true, 'Phone number is required'],
-      unique: true,
-      trim: true,
-      default: null,
-    },
     email: {
       type: String,
       required: [true, 'Email is required'],
@@ -47,7 +40,7 @@ const userShecma = new Schema(
     isVerified: { type: Boolean, default: false },
   },
 
-  { timestamps: true }
+  { timestamps: true, versionKey: false }
 )
 
 const UserModel = model('User', userShecma, 'users')

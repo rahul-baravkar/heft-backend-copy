@@ -1,11 +1,17 @@
 import mongoose from 'mongoose'
 
+import ENV from '../config/env.js'
 import { logger } from '../logger/index.js'
 import { ApiError } from '../utils/index.js'
+import { NODE_ENV } from '../constants/index.js'
 import { removeUnusedMulterImageFilesOnError } from '../utils/helpers.js'
 
 const errorHandler = (err, req, res, next) => {
   let error = err
+
+  if (ENV.NODE_ENV === NODE_ENV.DEVELOPMENT) {
+    console.log(error)
+  }
 
   if (!(error instanceof ApiError)) {
     const statusCode =
