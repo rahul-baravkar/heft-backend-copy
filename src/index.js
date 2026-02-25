@@ -14,7 +14,7 @@ import { TokenService } from './services/index.js'
 import { MSG, USER_LOGIN_TYPE } from './constants/index.js'
 import { ApiResponse, ApiError, asyncHandler } from './utils/index.js'
 import { errorHandler, morganMiddleware } from './middlewares/index.js'
-import { authRoutes, promptRoutes, whatsappRoutes } from './routes/index.js'
+import { authRoutes } from './routes/index.js'
 
 class ServerApp {
   constructor() {
@@ -124,9 +124,6 @@ class ServerApp {
     this.app.get('/auth/google/callback', this.googleCallback)
 
     this.app.use('/api/v1/auth', authRoutes)
-
-    this.app.use('/api/v1/whatsapp', whatsappRoutes)
-    this.app.use('/api/v1/prompt', promptRoutes)
 
     this.app.use(errorHandler)
   }
