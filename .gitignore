@@ -132,3 +132,5 @@ dist
 scripts
 
 .DS_store
+
+gcs.json

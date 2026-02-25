@@ -2,6 +2,7 @@ class UserService {
   constructor(model) {
     this.model = model
   }
+
   async findById(id) {
     return await this.model.findById(id)
   }

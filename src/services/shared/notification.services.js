@@ -8,7 +8,7 @@ class NotificationService {
     this.transporter = nodemailer.createTransport({
       host: ENV.MAIL_HOST,
       port: ENV.MAIL_PORT,
-      secure: ENV.MAIL_SECURE || false,
+      secure: false,
       auth: {
         user: ENV.MAIL_USERNAME,
         pass: ENV.MAIL_PASSWORD,

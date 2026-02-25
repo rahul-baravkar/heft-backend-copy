@@ -3,7 +3,7 @@ import { model, Schema } from 'mongoose'
 import {
   AvailableUserLoginTypes,
   AvailableUserRoles,
-  UserRoles,
+  USER_ROLE,
 } from '../../constants/index.js'
 
 const userShecma = new Schema(
@@ -25,7 +25,7 @@ const userShecma = new Schema(
         values: AvailableUserRoles,
         message: 'Invalid user role',
       },
-      default: UserRoles.USER,
+      default: USER_ROLE.USER,
     },
     password: { type: String, default: null },
     avatar: { type: { url: String, _id: false } },
@@ -40,7 +40,7 @@ const userShecma = new Schema(
     isVerified: { type: Boolean, default: false },
   },
 
-  { timestamps: true }
+  { timestamps: true, versionKey: false }
 )
 
 const UserModel = model('User', userShecma, 'users')
