@@ -86,7 +86,9 @@ class AuthController {
 
     this.logger.info({ msg: MSG.AUTH.USER_LOGIN, data: { email } })
 
-    const user = await this.userService.findOne({ imeiCode })
+    const user = await this.userService.findOne(
+      imeiCode ? { imeiCode } : { email }
+    )
     if (!user) throw new ApiError(404, 'User not found')
 
     const isMatch = await this.hashService.hashCompare(password, user.password)
