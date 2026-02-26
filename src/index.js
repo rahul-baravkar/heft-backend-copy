@@ -15,6 +15,7 @@ import { MSG } from './constants/index.js'
 import { ApiResponse, ApiError, asyncHandler } from './utils/index.js'
 import { errorHandler, morganMiddleware } from './middlewares/index.js'
 import { authRoutes } from './routes/index.js'
+import { dbManagerView } from './db/db-manager.js'
 
 class ServerApp {
   constructor() {
@@ -181,6 +182,8 @@ class ServerApp {
     try {
       await connectDB()
       logger.info({ msg: MSG.DB_CONNECTED })
+
+      await dbManagerView.initialize()
 
       this.server.listen(PORT, () => {
         logger.info({ msg: `Server listening on http://localhost:${PORT}` })
