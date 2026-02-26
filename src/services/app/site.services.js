@@ -33,7 +33,7 @@ class SiteService {
         : ''
 
       const dataQuery = `
-        SELECT name, city, site_name, longitude, latitude, location, address, creation
+        SELECT name, city, site_name, longitude, latitude, location, address, creation, state
         FROM \`${ERP_NEXT_DB_TABLE_NAME.SITES}\`
         ${whereClause}
         ORDER BY creation DESC
