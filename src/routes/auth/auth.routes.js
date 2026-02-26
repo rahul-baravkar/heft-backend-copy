@@ -3,8 +3,13 @@ import express from 'express'
 import { logger } from '../../logger/index.js'
 import { UserModel } from '../../models/index.js'
 import { asyncHandler } from '../../utils/index.js'
-import { validate } from '../../middlewares/index.js'
+import { USER_ROLE } from '../../constants/index.js'
 import { AuthController } from '../../controllers/index.js'
+import {
+  validate,
+  verifyJWT,
+  verifyPermission,
+} from '../../middlewares/index.js'
 import {
   HashService,
   MailgenService,
@@ -12,12 +17,10 @@ import {
   TokenService,
   UserService,
 } from '../../services/index.js'
-
 import {
   emailValidator,
   loginValidator,
   passwordValidator,
-  registerValidator,
   tokenValidator,
 } from '../../validators/auth/user.validators.js'
 
@@ -40,16 +43,10 @@ const authController = new AuthController(
 
 const routeDefinitions = [
   {
-    path: '/register',
+    path: '/',
     method: 'post',
-    validators: [registerValidator, validate],
-    handler: authController.register.bind(authController),
-  },
-  {
-    path: '/verify-email',
-    method: 'post',
-    validators: [passwordValidator, validate],
-    handler: authController.verifyEmail.bind(authController),
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: authController.create.bind(authController),
   },
   {
     path: '/login',

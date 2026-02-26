@@ -11,7 +11,7 @@ import { connectDB } from './db/index.js'
 import { logger } from './logger/index.js'
 import { UserModel } from './models/index.js'
 import { TokenService } from './services/index.js'
-import { MSG, USER_LOGIN_TYPE } from './constants/index.js'
+import { MSG } from './constants/index.js'
 import { ApiResponse, ApiError, asyncHandler } from './utils/index.js'
 import { errorHandler, morganMiddleware } from './middlewares/index.js'
 import { authRoutes } from './routes/index.js'
@@ -163,7 +163,6 @@ class ServerApp {
     const newUserData = {
       ...userData,
       isVerified: true,
-      userLoginType: USER_LOGIN_TYPE.GOOGLE,
     }
     await UserModel.create(newUserData)
     return await UserModel.findOne({ email: userData.email }).lean()

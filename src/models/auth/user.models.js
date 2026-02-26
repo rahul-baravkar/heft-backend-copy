@@ -1,10 +1,6 @@
 import { model, Schema } from 'mongoose'
 
-import {
-  AvailableUserLoginTypes,
-  AvailableUserRoles,
-  USER_ROLE,
-} from '../../constants/index.js'
+import { AvailableUserRoles, USER_ROLE } from '../../constants/index.js'
 
 const userShecma = new Schema(
   {
@@ -19,24 +15,24 @@ const userShecma = new Schema(
       unique: true,
       trim: true,
     },
+    phoneNumber: {
+      type: String,
+      required: [true, 'Phone number is required'],
+      trim: true,
+      unique: true,
+    },
+    employeeId: {
+      type: String,
+      unique: true,
+      required: [true, 'Employee ID is required'],
+    },
+    imeiCode: { type: String, required: [true, 'IMEI code is required'] },
     role: {
       type: String,
-      enum: {
-        values: AvailableUserRoles,
-        message: 'Invalid user role',
-      },
+      enum: { values: AvailableUserRoles, message: 'Invalid user role' },
       default: USER_ROLE.USER,
     },
     password: { type: String, default: null },
-    avatar: { type: { url: String, _id: false } },
-    userLoginType: {
-      type: String,
-      required: [true, 'Login type is required'],
-      enum: {
-        values: AvailableUserLoginTypes,
-        message: 'Invalid login type',
-      },
-    },
     isVerified: { type: Boolean, default: false },
   },
 

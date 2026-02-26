@@ -1,28 +1,8 @@
 import MSG from './msg.js'
 import URLS from './urls.js'
 
-export const NODE_ENV = {
-  PRODUCTION: 'production',
-  DEVELOPMENT: 'development',
-}
-
-export const USER_LOGIN_TYPE = {
-  GOOGLE: 'GOOGLE',
-  GITHUB: 'GITHUB',
-  EMAIL_PASSWORD: 'EMAIL_PASSWORD',
-}
-
-export const USER_ROLE = {
-  ADMIN: 'Admin',
-  USER: 'User',
-}
-
-export const PRICING_MODEL = {
-  FREE: 'Free',
-  PREMIUM: 'Premium',
-  ENTERPRISE: 'Enterprise',
-}
-
+export const NODE_ENV = { PRODUCTION: 'production', DEVELOPMENT: 'development' }
+export const USER_ROLE = { ADMIN: 'Admin', USER: 'User' }
 export const ERROR_MESSAGE = {
   NETWORK_ERROR: 'Unable to connect. Please check your internet connection.',
   NETWORK_TIMEOUT: 'Request timed out. Please try again.',
@@ -58,7 +38,5 @@ export const ERROR_MESSAGE = {
 }
 
 export const AvailableUserRoles = Object.values(USER_ROLE)
-export const AvailablePricingModels = Object.values(PRICING_MODEL)
-export const AvailableUserLoginTypes = Object.values(USER_LOGIN_TYPE)
 
 export { MSG, URLS }

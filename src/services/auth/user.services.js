@@ -11,6 +11,10 @@ class UserService {
     return await this.model.findOne({ email })
   }
 
+  async findOne(filter) {
+    return await this.model.findOne(filter)
+  }
+
   async create(data) {
     return await this.model.create(data)
   }
