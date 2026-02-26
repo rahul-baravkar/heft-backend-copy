@@ -1,3 +1,6 @@
+import apiClient from './shared/api-client.services.js'
+export { apiClient }
+
 import UserService from './auth/user.services.js'
 import EmployeeService from './auth/employee.services.js'
 

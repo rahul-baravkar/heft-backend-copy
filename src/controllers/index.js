@@ -4,7 +4,13 @@ import EmployeeController from './auth/employee.controllers.js'
 import EmployeeCheckinController from './app/employee-checkin.controllers.js'
 import EquipmentController from './app/equipment.controllers.js'
 import SiteController from './app/site.controllers.js'
+import DoctypeController from './app/doctype.controllers.js'
 
 export { AuthController, EmployeeController }
 
-export { EmployeeCheckinController, EquipmentController, SiteController }
+export {
+  EmployeeCheckinController,
+  EquipmentController,
+  SiteController,
+  DoctypeController,
+}

@@ -21,6 +21,7 @@ import {
   employeeCheckinRoutes,
   equipmentRoutes,
   siteRoutes,
+  doctypeRoutes,
 } from './routes/index.js'
 
 class ServerApp {
@@ -135,6 +136,7 @@ class ServerApp {
     this.app.use('/api/v1/employee-checkin', employeeCheckinRoutes)
     this.app.use('/api/v1/equipment', equipmentRoutes)
     this.app.use('/api/v1/site', siteRoutes)
+    this.app.use('/api/v1/doctype', doctypeRoutes)
 
     this.app.use(errorHandler)
   }
