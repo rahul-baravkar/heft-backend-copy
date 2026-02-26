@@ -8,14 +8,20 @@ import { Strategy } from 'passport-google-oauth20'
 
 import { ENV } from './config/index.js'
 import { connectDB } from './db/index.js'
+import { MSG } from './constants/index.js'
 import { logger } from './logger/index.js'
 import { UserModel } from './models/index.js'
 import { TokenService } from './services/index.js'
-import { MSG } from './constants/index.js'
+import { dbManagerView } from './db/db-manager.js'
 import { ApiResponse, ApiError, asyncHandler } from './utils/index.js'
 import { errorHandler, morganMiddleware } from './middlewares/index.js'
-import { authRoutes } from './routes/index.js'
-import { dbManagerView } from './db/db-manager.js'
+import {
+  authRoutes,
+  employeeRoutes,
+  employeeCheckinRoutes,
+  equipmentRoutes,
+  siteRoutes,
+} from './routes/index.js'
 
 class ServerApp {
   constructor() {
@@ -125,6 +131,10 @@ class ServerApp {
     this.app.get('/auth/google/callback', this.googleCallback)
 
     this.app.use('/api/v1/auth', authRoutes)
+    this.app.use('/api/v1/employee', employeeRoutes)
+    this.app.use('/api/v1/employee-checkin', employeeCheckinRoutes)
+    this.app.use('/api/v1/equipment', equipmentRoutes)
+    this.app.use('/api/v1/site', siteRoutes)
 
     this.app.use(errorHandler)
   }

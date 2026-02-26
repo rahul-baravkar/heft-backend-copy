@@ -1,3 +1,10 @@
 import authRoutes from './auth/auth.routes.js'
+import employeeRoutes from './auth/employee.routes.js'
 
-export { authRoutes }
+import employeeCheckinRoutes from './app/employee-checkin.routes.js'
+import equipmentRoutes from './app/equipment.routes.js'
+import siteRoutes from './app/site.routes.js'
+
+export { authRoutes, employeeRoutes }
+
+export { employeeCheckinRoutes, equipmentRoutes, siteRoutes }

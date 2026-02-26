@@ -33,6 +33,7 @@ const userShecma = new Schema(
       default: USER_ROLE.USER,
     },
     password: { type: String, default: null },
+    locationThreshold: { type: String, default: 0 },
     isVerified: { type: Boolean, default: false },
   },
 

@@ -26,5 +26,23 @@ class UserService {
   async findAll() {
     return await this.model.find().sort({ createdAt: -1 })
   }
+
+  async getUserListWithEmployeeIds(ids) {
+    const pipeline = [
+      { $match: { employeeId: { $in: ids } } },
+      {
+        $project: {
+          fullName: 1,
+          email: 1,
+          phoneNumber: 1,
+          imeiCode: 1,
+          role: 1,
+          locationThreshold: 1,
+          employeeId: 1,
+        },
+      },
+    ]
+    return await this.model.aggregate(pipeline)
+  }
 }
 export default UserService

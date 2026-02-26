@@ -1,0 +1,35 @@
+import express from 'express'
+
+import { logger } from '../../logger/index.js'
+import { asyncHandler } from '../../utils/index.js'
+import { dbManagerView } from '../../db/db-manager.js'
+import { EmployeeCheckinService } from '../../services/index.js'
+import { EmployeeCheckinController } from '../../controllers/index.js'
+import { validate, verifyJWT } from '../../middlewares/index.js'
+
+const employeeCheckinRoutes = express.Router()
+
+const employeeCheckinService = new EmployeeCheckinService(dbManagerView)
+const employeeCheckinController = new EmployeeCheckinController(
+  employeeCheckinService,
+  logger
+)
+
+const routeDefinitions = [
+  {
+    path: '/',
+    method: 'get',
+    validators: [verifyJWT, validate],
+    handler: employeeCheckinController.list.bind(employeeCheckinController),
+  },
+]
+
+routeDefinitions.forEach((route) => {
+  employeeCheckinRoutes[route.method](
+    route.path,
+    ...route.validators,
+    asyncHandler((req, res, next) => route.handler(req, res, next))
+  )
+})
+
+export default employeeCheckinRoutes

@@ -1,0 +1,32 @@
+import express from 'express'
+
+import { logger } from '../../logger/index.js'
+import { asyncHandler } from '../../utils/index.js'
+import { dbManagerView } from '../../db/db-manager.js'
+import { SiteService } from '../../services/index.js'
+import { SiteController } from '../../controllers/index.js'
+import { validate, verifyJWT } from '../../middlewares/index.js'
+
+const siteRoutes = express.Router()
+
+const siteService = new SiteService(dbManagerView)
+const siteController = new SiteController(siteService, logger)
+
+const routeDefinitions = [
+  {
+    path: '/',
+    method: 'get',
+    validators: [verifyJWT, validate],
+    handler: siteController.list.bind(siteController),
+  },
+]
+
+routeDefinitions.forEach((route) => {
+  siteRoutes[route.method](
+    route.path,
+    ...route.validators,
+    asyncHandler((req, res, next) => route.handler(req, res, next))
+  )
+})
+
+export default siteRoutes

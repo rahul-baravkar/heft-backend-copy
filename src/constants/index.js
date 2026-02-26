@@ -39,4 +39,12 @@ export const ERROR_MESSAGE = {
 
 export const AvailableUserRoles = Object.values(USER_ROLE)
 
+export const ERP_NEXT_DB_TABLE_NAME = {
+  USER: 'tabUser',
+  SITES: 'tabSites',
+  EMPLOYEE: 'tabEmployee',
+  EQUIPMENTS: 'tabEquipments',
+  EMPLOYEE_CHECKIN: 'tabEmployee Checkin',
+}
+
 export { MSG, URLS }

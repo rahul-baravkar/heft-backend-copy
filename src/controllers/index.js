@@ -1,3 +1,10 @@
 import AuthController from './auth/auth.controllers.js'
+import EmployeeController from './auth/employee.controllers.js'
 
-export { AuthController }
+import EmployeeCheckinController from './app/employee-checkin.controllers.js'
+import EquipmentController from './app/equipment.controllers.js'
+import SiteController from './app/site.controllers.js'
+
+export { AuthController, EmployeeController }
+
+export { EmployeeCheckinController, EquipmentController, SiteController }
