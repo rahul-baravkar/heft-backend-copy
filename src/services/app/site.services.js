@@ -168,6 +168,68 @@ class SiteService {
       throw error
     }
   }
+
+  async getLatestEmployeeAssignment({ query }) {
+    try {
+      const { employee } = query
+
+      if (!employee) {
+        throw new Error('Employee is required')
+      }
+
+      const latestAssignedQuery = `
+        SELECT 
+          sem.name,
+          sem.creation,
+          sem.site,
+          sem.employee,
+          sem.equipment,
+  
+          -- Site details
+          s.name AS site_id,
+          s.site_name,
+          s.city,
+          s.state,
+          s.address,
+          s.longitude,
+          s.latitude,
+  
+          -- Employee details
+          e.name AS employee_id,
+          e.employee_name,
+  
+          -- Equipment details
+          eq.name AS equipment_id,
+          eq.equipment_name
+  
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+  
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s 
+          ON sem.site = s.name
+  
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e 
+          ON sem.employee = e.name
+  
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq 
+          ON sem.equipment = eq.name
+  
+        WHERE sem.employee = ?
+        ORDER BY sem.creation DESC
+        LIMIT 1
+      `
+
+      const result = await this.model.executeQuery(latestAssignedQuery, [
+        employee,
+      ])
+
+      return {
+        success: true,
+        data: result[0] || null,
+      }
+    } catch (error) {
+      throw error
+    }
+  }
 }
 
 export default SiteService

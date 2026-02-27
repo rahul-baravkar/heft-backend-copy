@@ -45,6 +45,30 @@ class SiteController {
         )
       )
   }
+
+  async getEmployeeAssignment(req, res) {
+    const { _id: userId, employeeId } = req.user
+
+    this.logger.info({
+      msg: 'EMPLOYEE_ASSIGNMENT',
+      employeeId,
+      userId,
+    })
+
+    const list = await this.siteService.getLatestEmployeeAssignment({
+      query: { employee: employeeId },
+    })
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          list,
+          'Employee equipment assignment fetched successfully'
+        )
+      )
+  }
 }
 
 export default SiteController
