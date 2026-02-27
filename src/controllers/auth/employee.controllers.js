@@ -13,10 +13,18 @@ class EmployeeController {
 
     this.logger.info({ msg: 'EMPLOYEE_LIST', query, email })
 
-    const heftEmployee = await this.employeeService.listEmployees(query)
+    // Run independent queries in parallel
+    const [heftEmployee, dbUserCount] = await Promise.all([
+      this.employeeService.listEmployees(query),
+      this.userService.getDocCount(),
+    ])
+
     const employeeIds = heftEmployee?.data?.map((e) => e.employee)
+
+    // Depends on employeeIds → must stay sequential
     const dbUsers =
       await this.userService.getUserListWithEmployeeIds(employeeIds)
+
     const result = heftEmployee.data.map((e) => {
       const user = dbUsers.find((u) => u.employeeId === e.employee)
       return {
@@ -28,15 +36,23 @@ class EmployeeController {
       }
     })
 
-    return res
-      .status(200)
-      .json(
-        new ApiResponse(
-          200,
-          { employee: result, pagination: heftEmployee.pagination },
-          'Employee list fetched successfully'
-        )
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          employee: result,
+          pagination: {
+            ...heftEmployee.pagination,
+          },
+          statistics: {
+            total: heftEmployee.pagination.total,
+            pending: Math.max(heftEmployee.pagination.total - dbUserCount, 0),
+            accepted: dbUserCount,
+          },
+        },
+        'Employee list fetched successfully'
       )
+    )
   }
 }
 

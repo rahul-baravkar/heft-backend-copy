@@ -27,6 +27,10 @@ class UserService {
     return await this.model.find().sort({ createdAt: -1 })
   }
 
+  async getDocCount() {
+    return await this.model.countDocuments()
+  }
+
   async getUserListWithEmployeeIds(ids) {
     const pipeline = [
       { $match: { employeeId: { $in: ids } } },
