@@ -29,7 +29,7 @@ class SiteService {
       }
 
       const whereClause = conditions.length
-        ? `WHERE ${conditions.join(' AND ')}`
+        ? `WHERE ${conditions.join(' OR ')}`
         : ''
 
       const dataQuery = `
