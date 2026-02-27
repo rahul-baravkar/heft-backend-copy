@@ -2,10 +2,15 @@ import express from 'express'
 
 import { logger } from '../../logger/index.js'
 import { asyncHandler } from '../../utils/index.js'
+import { USER_ROLE } from '../../constants/index.js'
 import { dbManagerView } from '../../db/db-manager.js'
 import { EquipmentService } from '../../services/index.js'
 import { EquipmentController } from '../../controllers/index.js'
-import { validate, verifyJWT } from '../../middlewares/index.js'
+import {
+  validate,
+  verifyJWT,
+  verifyPermission,
+} from '../../middlewares/index.js'
 
 const equipmentRoutes = express.Router()
 
@@ -16,7 +21,7 @@ const routeDefinitions = [
   {
     path: '/',
     method: 'get',
-    validators: [verifyJWT, validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
     handler: equipmentController.list.bind(equipmentController),
   },
 ]

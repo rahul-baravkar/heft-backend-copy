@@ -5,7 +5,12 @@ import { asyncHandler } from '../../utils/index.js'
 import { dbManagerView } from '../../db/db-manager.js'
 import { SiteService } from '../../services/index.js'
 import { SiteController } from '../../controllers/index.js'
-import { validate, verifyJWT } from '../../middlewares/index.js'
+import {
+  validate,
+  verifyJWT,
+  verifyPermission,
+} from '../../middlewares/index.js'
+import { USER_ROLE } from '../../constants/index.js'
 
 const siteRoutes = express.Router()
 
@@ -16,8 +21,14 @@ const routeDefinitions = [
   {
     path: '/',
     method: 'get',
-    validators: [verifyJWT, validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
     handler: siteController.list.bind(siteController),
+  },
+  {
+    path: '/site-employee-mapping',
+    method: 'get',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: siteController.siteEmployeeMapping.bind(siteController),
   },
 ]
 
