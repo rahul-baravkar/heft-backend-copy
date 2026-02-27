@@ -5,7 +5,12 @@ import { asyncHandler } from '../../utils/index.js'
 import { dbManagerView } from '../../db/db-manager.js'
 import { EmployeeCheckinService } from '../../services/index.js'
 import { EmployeeCheckinController } from '../../controllers/index.js'
-import { validate, verifyJWT } from '../../middlewares/index.js'
+import {
+  validate,
+  verifyJWT,
+  verifyPermission,
+} from '../../middlewares/index.js'
+import { USER_ROLE } from '../../constants/index.js'
 
 const employeeCheckinRoutes = express.Router()
 
@@ -21,6 +26,14 @@ const routeDefinitions = [
     method: 'get',
     validators: [verifyJWT, validate],
     handler: employeeCheckinController.list.bind(employeeCheckinController),
+  },
+  {
+    path: '/attendance',
+    method: 'get',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: employeeCheckinController.attendance.bind(
+      employeeCheckinController
+    ),
   },
 ]
 

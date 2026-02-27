@@ -28,6 +28,25 @@ class EmployeeCheckinController {
         new ApiResponse(200, list, 'Employee checkin list fetched successfully')
       )
   }
+
+  async attendance(req, res) {
+    const { _id: userId } = req.user
+    const query = req.query
+
+    this.logger.info({
+      msg: 'EMPLOYEE_ATTENDANCE',
+      userId,
+      query,
+    })
+
+    const list = await this.employeeCheckinService.attendance({ query })
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, list, 'Employee attendance fetched successfully')
+      )
+  }
 }
 
 export default EmployeeCheckinController
