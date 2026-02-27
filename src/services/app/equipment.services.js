@@ -20,10 +20,13 @@ class EquipmentService {
       if (search) {
         conditions.push('(equipment_name LIKE ?)')
         params.push(`%${search}%`)
+
+        conditions.push('(name LIKE ?)')
+        params.push(`%${search}%`)
       }
 
       const whereClause = conditions.length
-        ? `WHERE ${conditions.join(' AND ')}`
+        ? `WHERE ${conditions.join(' OR ')}`
         : ''
 
       const dataQuery = `
