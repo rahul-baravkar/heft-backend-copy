@@ -88,23 +88,44 @@ class EmployeeCheckinService {
           ec.employee LIKE ?
           OR e.employee_name LIKE ?
           OR e.user_id LIKE ?
+          OR s.name LIKE ?
+          OR eq.name LIKE ?
         )
       `
       const searchValue = `%${search}%`
-      queryParams.push(searchValue, searchValue, searchValue)
+      queryParams.push(
+        searchValue,
+        searchValue,
+        searchValue,
+        searchValue,
+        searchValue
+      )
     }
 
-    // Main Data Query
+    // ✅ Main Query (Employee + Site + Equipment)
     const dbQuery = `
       SELECT 
           ec.employee,
           e.employee_name,
           e.user_id,
+          s.name AS site,
+          s.site_name,
+          eq.equipment_name,
+          eq.name AS equipment,
           SEC_TO_TIME(SUM(TIMESTAMPDIFF(SECOND, ec.time, next_out.time))) AS total_working_time,
           ROUND(SUM(TIMESTAMPDIFF(SECOND, ec.time, next_out.time)) / 3600, 2) AS total_working_hours
+  
       FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` ec
+  
       JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e 
           ON e.name = ec.employee
+  
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+          ON s.name = ec.site
+  
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+          ON eq.name = ec.equipment
+  
       JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` next_out
           ON next_out.employee = ec.employee
           AND next_out.log_type = 'OUT'
@@ -115,29 +136,52 @@ class EmployeeCheckinService {
                 AND t2.log_type = 'OUT'
                 AND t2.time > ec.time
           )
+  
       WHERE ec.log_type = 'IN'
         AND DATE(ec.time) BETWEEN ? AND ?
         ${searchCondition}
-      GROUP BY ec.employee, e.employee_name, e.user_id
+  
+      GROUP BY 
+          ec.employee,
+          e.employee_name,
+          e.user_id,
+          s.name,
+          eq.name
+  
       ORDER BY ec.employee
       LIMIT ? OFFSET ?;
     `
 
     const dataParams = [...queryParams, Number(limit), Number(offset)]
 
-    // Count Query (important for pagination)
+    // ✅ Count Query (Grouped Properly for Pagination)
     const countQuery = `
-      SELECT COUNT(*) as total FROM (
-          SELECT ec.employee
-          FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` ec
-          JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e 
-              ON e.name = ec.employee
-          WHERE ec.log_type = 'IN'
-            AND DATE(ec.time) BETWEEN ? AND ?
-            ${searchCondition}
-          GROUP BY ec.employee
-      ) as counted;
-    `
+    SELECT COUNT(*) as total FROM (
+        SELECT 
+            ec.employee,
+            s.name AS site,
+            eq.name AS equipment
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` ec
+  
+        JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e 
+            ON e.name = ec.employee
+  
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+            ON s.name = ec.site
+  
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+            ON eq.name = ec.equipment
+  
+        WHERE ec.log_type = 'IN'
+          AND DATE(ec.time) BETWEEN ? AND ?
+          ${searchCondition}
+  
+        GROUP BY 
+            ec.employee,
+            s.name,
+            eq.name
+    ) as counted;
+  `
 
     const [data, countResult] = await Promise.all([
       this.model.executeQuery(dbQuery, dataParams),
