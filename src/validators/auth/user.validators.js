@@ -35,11 +35,20 @@ const nameField = body('fullName')
   .isLength({ min: 3 })
   .withMessage('Name must be at least 3 characters long')
 
+export const phoneNumberValidator = [
+  body('phoneNumber')
+    .trim()
+    .notEmpty()
+    .withMessage('Phone number is required')
+    .matches(/^\d{10}$/)
+    .withMessage('Phone number must be exactly 10 digits'),
+]
+
 const registerValidator = [emailField, nameField]
 
 const passwordValidator = [passwordField, confirmPasswordField, tokenField]
 
-const loginValidator = [passwordField]
+const loginValidator = [phoneNumberValidator, passwordField]
 
 const emailValidator = [emailField]
 

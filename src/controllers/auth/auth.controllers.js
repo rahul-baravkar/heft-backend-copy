@@ -82,19 +82,35 @@ class AuthController {
   }
 
   async login(req, res) {
-    const { email, password, imeiCode } = req.body
+    const { phoneNumber, password, imeiCode, isMobile } = req.body
 
-    this.logger.info({ msg: MSG.AUTH.USER_LOGIN, data: { email } })
-    if (!email && !imeiCode)
-      throw new ApiError(400, 'Email or IMEI code is required')
+    this.logger.info({
+      msg: MSG.AUTH.USER_LOGIN,
+      data: { phoneNumber, imeiCode, isMobile },
+    })
 
-    const user = await this.userService.findOne(
-      imeiCode ? { imeiCode } : { email }
-    )
+    const user = await this.userService.findOne({ phoneNumber })
     if (!user) throw new ApiError(404, 'User not found')
 
     const isMatch = await this.hashService.hashCompare(password, user.password)
     if (!isMatch) throw new ApiError(400, ERROR_MESSAGE.INVALID_CREDENTIALS)
+
+    if (isMobile) {
+      if (!imeiCode) {
+        throw new ApiError(400, 'IMEI code not found for mobile device')
+      }
+
+      const existingImei = user.imeiCode
+
+      if (!existingImei) {
+        await this.userService.updateById(user._id, { imeiCode })
+        user.imeiCode = imeiCode
+      }
+
+      if (user.imeiCode !== imeiCode) {
+        throw new ApiError(400, 'IMEI code not matched. Please check.')
+      }
+    }
 
     const accessToken = await this.tokenService.signToken({
       user: { _id: user._id },
