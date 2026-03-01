@@ -85,6 +85,8 @@ class AuthController {
     const { email, password, imeiCode } = req.body
 
     this.logger.info({ msg: MSG.AUTH.USER_LOGIN, data: { email } })
+    if (!email && !imeiCode)
+      throw new ApiError(400, 'Email or IMEI code is required')
 
     const user = await this.userService.findOne(
       imeiCode ? { imeiCode } : { email }

@@ -39,7 +39,7 @@ const registerValidator = [emailField, nameField]
 
 const passwordValidator = [passwordField, confirmPasswordField, tokenField]
 
-const loginValidator = [emailField, passwordField]
+const loginValidator = [passwordField]
 
 const emailValidator = [emailField]
 
