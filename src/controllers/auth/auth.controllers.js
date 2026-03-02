@@ -81,6 +81,32 @@ class AuthController {
       )
   }
 
+  async update(req, res) {
+    const { email } = req.user
+    const userData = req.body
+    const { userId } = req.params
+
+    this.logger.info({
+      msg: 'User update attempt',
+      data: JSON.stringify(userData),
+      updatedBy: email,
+      userId,
+    })
+
+    const user = await this.userService.updateById(userId, userData)
+    if (!user) throw new ApiError(404, 'User not found')
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          this.buildUserResponse(user, null),
+          'User updated successfully.'
+        )
+      )
+  }
+
   async login(req, res) {
     const { phoneNumber, password, imeiCode, isMobile } = req.body
 

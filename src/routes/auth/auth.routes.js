@@ -43,6 +43,12 @@ const authController = new AuthController(
 
 const routeDefinitions = [
   {
+    path: '/:userId',
+    method: 'put',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: authController.update.bind(authController),
+  },
+  {
     path: '/',
     method: 'post',
     validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],

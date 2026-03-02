@@ -1,4 +1,5 @@
 import { apiClient } from '../../services/index.js'
+import ApiError from '../../utils/api-error.js'
 
 class DoctypeController {
   constructor() {
@@ -50,16 +51,22 @@ class DoctypeController {
   async deleteDoc(req, res) {
     const data = req.body
 
-    const response = await apiClient.post('/delete-doc', {
-      doctype: data.doctype,
-      doc_id: data.doc_id,
-    })
-
-    return res.status(200).json({
-      success: true,
-      message: `${data.doctype} deleted successfully`,
-      data: response.data,
-    })
+    try {
+      const response = await apiClient.post('/delete-doc', {
+        doctype: data.doctype,
+        doc_id: data.doc_id,
+      })
+      return res.status(200).json({
+        success: true,
+        message: `${data.doctype} deleted successfully`,
+        data: response.data,
+      })
+    } catch (error) {
+      throw new ApiError(
+        400,
+        error?.response?.data?.message ?? 'Error while deleting equipment'
+      )
+    }
   }
 }
 

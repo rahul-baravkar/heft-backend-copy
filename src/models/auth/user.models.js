@@ -26,14 +26,14 @@ const userShecma = new Schema(
       unique: true,
       required: [true, 'Employee ID is required'],
     },
-    imeiCode: { type: String, required: [true, 'IMEI code is required'] },
+    imeiCode: { type: String, default: null },
     role: {
       type: String,
       enum: { values: AvailableUserRoles, message: 'Invalid user role' },
       default: USER_ROLE.USER,
     },
     password: { type: String, default: null },
-    locationThreshold: { type: String, default: 0 },
+    locationThreshold: { type: Number, default: 0 },
     isVerified: { type: Boolean, default: false },
   },
 
