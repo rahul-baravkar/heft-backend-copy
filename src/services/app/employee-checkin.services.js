@@ -91,15 +91,12 @@ class EmployeeCheckinService {
     let filterCondition = ''
     const queryParams = [startDate, endDate]
 
-    // 🔎 Search Filter
     if (search) {
       searchCondition = `
         AND (
           ec.employee LIKE ?
           OR e.employee_name LIKE ?
           OR e.user_id LIKE ?
-          OR s.name LIKE ?
-          OR eq.name LIKE ?
         )
       `
       const searchValue = `%${search}%`
@@ -112,19 +109,15 @@ class EmployeeCheckinService {
       )
     }
 
-    // 🏗 Equipment Filter
-    if (equipment) {
-      filterCondition += ` AND eq.name = ? `
-      queryParams.push(equipment)
+    if (equipment !== 'all') {
+      filterCondition += ` AND BINARY TRIM(eq.name) = TRIM(?) `
+      queryParams.push(equipment.trim())
+    }
+    if (site !== 'all') {
+      filterCondition += ` AND BINARY TRIM(s.name) = TRIM(?) `
+      queryParams.push(site.trim())
     }
 
-    // 🏢 Site Filter
-    if (site) {
-      filterCondition += ` AND s.name = ? `
-      queryParams.push(site)
-    }
-
-    // ✅ Main Query
     const dbQuery = `
       SELECT 
           ec.employee,
@@ -177,7 +170,6 @@ class EmployeeCheckinService {
 
     const dataParams = [...queryParams, Number(limit), Number(offset)]
 
-    // ✅ Count Query (Pagination Safe)
     const countQuery = `
       SELECT COUNT(*) as total FROM (
           SELECT 
