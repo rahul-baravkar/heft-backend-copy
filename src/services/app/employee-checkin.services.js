@@ -100,13 +100,7 @@ class EmployeeCheckinService {
         )
       `
       const searchValue = `%${search}%`
-      queryParams.push(
-        searchValue,
-        searchValue,
-        searchValue,
-        searchValue,
-        searchValue
-      )
+      queryParams.push(searchValue, searchValue, searchValue)
     }
 
     if (equipment !== 'all') {
