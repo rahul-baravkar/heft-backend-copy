@@ -75,13 +75,23 @@ class EmployeeCheckinService {
   }
 
   async attendance({ query }) {
-    const { startDate, endDate, search = '', page = 1, limit = 10 } = query
+    const {
+      startDate,
+      endDate,
+      search = '',
+      equipment = '',
+      site = '',
+      page = 1,
+      limit = 10,
+    } = query
 
     const offset = (page - 1) * limit
 
     let searchCondition = ''
+    let filterCondition = ''
     const queryParams = [startDate, endDate]
 
+    // 🔎 Search Filter
     if (search) {
       searchCondition = `
         AND (
@@ -102,7 +112,19 @@ class EmployeeCheckinService {
       )
     }
 
-    // ✅ Main Query (Employee + Site + Equipment)
+    // 🏗 Equipment Filter
+    if (equipment) {
+      filterCondition += ` AND eq.name = ? `
+      queryParams.push(equipment)
+    }
+
+    // 🏢 Site Filter
+    if (site) {
+      filterCondition += ` AND s.name = ? `
+      queryParams.push(site)
+    }
+
+    // ✅ Main Query
     const dbQuery = `
       SELECT 
           ec.employee,
@@ -140,6 +162,7 @@ class EmployeeCheckinService {
       WHERE ec.log_type = 'IN'
         AND DATE(ec.time) BETWEEN ? AND ?
         ${searchCondition}
+        ${filterCondition}
   
       GROUP BY 
           ec.employee,
@@ -154,34 +177,36 @@ class EmployeeCheckinService {
 
     const dataParams = [...queryParams, Number(limit), Number(offset)]
 
-    // ✅ Count Query (Grouped Properly for Pagination)
+    // ✅ Count Query (Pagination Safe)
     const countQuery = `
-    SELECT COUNT(*) as total FROM (
-        SELECT 
-            ec.employee,
-            s.name AS site,
-            eq.name AS equipment
-        FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` ec
+      SELECT COUNT(*) as total FROM (
+          SELECT 
+              ec.employee,
+              s.name AS site,
+              eq.name AS equipment
   
-        JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e 
-            ON e.name = ec.employee
+          FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` ec
   
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
-            ON s.name = ec.site
+          JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e 
+              ON e.name = ec.employee
   
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
-            ON eq.name = ec.equipment
+          LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+              ON s.name = ec.site
   
-        WHERE ec.log_type = 'IN'
-          AND DATE(ec.time) BETWEEN ? AND ?
-          ${searchCondition}
+          LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+              ON eq.name = ec.equipment
   
-        GROUP BY 
-            ec.employee,
-            s.name,
-            eq.name
-    ) as counted;
-  `
+          WHERE ec.log_type = 'IN'
+            AND DATE(ec.time) BETWEEN ? AND ?
+            ${searchCondition}
+            ${filterCondition}
+  
+          GROUP BY 
+              ec.employee,
+              s.name,
+              eq.name
+      ) as counted;
+    `
 
     const [data, countResult] = await Promise.all([
       this.model.executeQuery(dbQuery, dataParams),
