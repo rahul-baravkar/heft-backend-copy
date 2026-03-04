@@ -1,6 +1,13 @@
 import { ENV } from '../../config/index.js'
 import { ApiError, ApiResponse } from '../../utils/index.js'
-import { ERROR_MESSAGE, MSG, NODE_ENV, URLS } from '../../constants/index.js'
+import {
+  ERROR_MESSAGE,
+  MSG,
+  NODE_ENV,
+  URLS,
+  USER_ROLE,
+} from '../../constants/index.js'
+import { apiClient } from '../../services/index.js'
 
 class AuthController {
   constructor(
@@ -249,6 +256,107 @@ class AuthController {
           'User details fetched successfully.'
         )
       )
+  }
+
+  async bulk(req, res) {
+    const { email } = req.user
+    const { users } = req.body
+
+    this.logger.info({ msg: 'BULK_UPLOAD', email })
+
+    const result = {
+      success: [],
+      failure: [],
+    }
+
+    if (!Array.isArray(users) || users.length === 0) {
+      return res.status(400).json({
+        message: 'Users array is required',
+      })
+    }
+
+    const hashPassword = await this.hashService.hashData('test123')
+
+    for (const user of users) {
+      try {
+        const erpUserData = {
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user?.lastName,
+          role_profile_name: user?.role,
+        }
+        const erpUserResponse = await apiClient.post('/post-doc', {
+          doctype: 'User',
+          data: erpUserData,
+        })
+        const erpUser = erpUserResponse?.data?.message
+
+        if (!erpUser) {
+          result.failure.push({
+            email: user?.email,
+            error: 'ERP User not created!',
+          })
+          continue
+        }
+
+        const erpEmployeeData = {
+          first_name: user.firstName,
+          gender: user.gender,
+          date_of_joining: user.dateOfJoining,
+          date_of_birth: user.dateOfBirth,
+          cell_number: user.phoneNumber,
+          last_name: user?.lastName,
+          user_id: user.email,
+          custom_distance_threshold_int: user?.locationThreshold ?? 0,
+          custom_employee_code: user?.employeeCode,
+        }
+
+        const erpEmployeeResponse = await apiClient.post('/post-doc', {
+          doctype: 'Employee',
+          data: erpEmployeeData,
+        })
+
+        const erpEmployee = erpEmployeeResponse.data?.message
+
+        if (!erpEmployee) {
+          result.failure.push({
+            email: user.email,
+            error: 'ERP Employee not created',
+          })
+          continue
+        }
+
+        const heftUserData = {
+          ...user,
+          erpUserId: erpUser?.name,
+          employeeId: erpEmployee?.name,
+          fullName: user.firstName + ' ' + user?.lastName,
+          role: USER_ROLE.USER,
+          password: hashPassword,
+        }
+        const heftUser = await this.userService.create(heftUserData)
+
+        result.success.push({
+          email: user.email,
+          erpUser,
+          erpEmployee,
+          heftUser,
+        })
+      } catch (error) {
+        this.logger.error({
+          msg: 'BULK_USER_CREATE_FAILED',
+          user: user?.email,
+          error: error?.response?.data || error.message,
+        })
+
+        result.failure.push({
+          email: user?.email,
+          error: error?.response?.data || error.message,
+        })
+      }
+    }
+
+    return res.status(200).json(result)
   }
 }
 

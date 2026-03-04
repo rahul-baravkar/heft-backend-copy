@@ -32,6 +32,9 @@ class EmployeeController {
         fullName: e.employee_name,
         employeeId: e.employee,
         email: e.user_id,
+        phoneNumber: e.cell_number,
+        locationThreshold: e.custom_distance_threshold_int,
+        employeeCode: e.custom_employee_code,
         isHeftUser: !!user,
       }
     })

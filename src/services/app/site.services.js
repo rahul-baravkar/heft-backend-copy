@@ -185,7 +185,6 @@ class SiteService {
           sem.employee,
           sem.equipment,
   
-          -- Site details
           s.name AS site_id,
           s.site_name,
           s.city,
@@ -194,11 +193,10 @@ class SiteService {
           s.longitude,
           s.latitude,
   
-          -- Employee details
           e.name AS employee_id,
           e.employee_name,
+          e.custom_distance_threshold_int,
   
-          -- Equipment details
           eq.name AS equipment_id,
           eq.equipment_name
   

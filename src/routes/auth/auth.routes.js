@@ -78,6 +78,12 @@ const routeDefinitions = [
     validators: [tokenValidator, validate],
     handler: authController.me.bind(authController),
   },
+  {
+    path: '/bulk',
+    method: 'post',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: authController.bulk.bind(authController),
+  },
 ]
 
 routeDefinitions.forEach((route) => {

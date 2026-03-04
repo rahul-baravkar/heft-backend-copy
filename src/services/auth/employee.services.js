@@ -35,10 +35,14 @@ class EmployeeService {
         SELECT 
           employee,
           employee_name,
-          user_id
+          user_id,
+          custom_distance_threshold_int,
+          cell_number,
+          custom_employee_code,
+          creation
         FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\`
         ${whereClause}
-        ORDER BY employee_name ASC
+        ORDER BY creation DESC
         LIMIT ? OFFSET ?
       `
 
