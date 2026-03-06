@@ -47,6 +47,7 @@ class AuthController {
         imeiCode: user.imeiCode,
         employeeId: user.employeeId,
         phoneNumber: user.phoneNumber,
+        passChangeCount: user.passChangeCount,
       },
       token,
     }
@@ -234,6 +235,31 @@ class AuthController {
           200,
           this.buildUserResponse(user, accessToken),
           'Password reset successfully.'
+        )
+      )
+  }
+
+  async changePassword(req, res) {
+    const { _id: userId } = req.user
+    const { password } = req.body
+    this.logger.info({ msg: MSG.AUTH.CHANGE_PASSWORD, userId })
+
+    const user = await this.userService.findById(userId)
+    if (!user) throw new ApiError(409, 'User not found.')
+
+    const hashedPwd = await this.hashService.hashData(password)
+    await this.userService.updateById(user._id, {
+      password: hashedPwd,
+      passChangeCount: user.passChangeCount + 1,
+    })
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { userId, passChangeCount: user.passChangeCount + 1 },
+          'Password changes successfully.'
         )
       )
   }

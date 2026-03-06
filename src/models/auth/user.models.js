@@ -35,6 +35,7 @@ const userShecma = new Schema(
     password: { type: String, default: null },
     locationThreshold: { type: Number, default: 0 },
     isVerified: { type: Boolean, default: false },
+    passChangeCount: { type: Number, default: 0 },
   },
 
   { timestamps: true, versionKey: false }

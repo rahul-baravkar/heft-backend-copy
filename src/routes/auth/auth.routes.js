@@ -18,6 +18,7 @@ import {
   UserService,
 } from '../../services/index.js'
 import {
+  changePasswordValidator,
   emailValidator,
   loginValidator,
   passwordValidator,
@@ -71,6 +72,12 @@ const routeDefinitions = [
     method: 'post',
     validators: [passwordValidator, validate],
     handler: authController.resetPassword.bind(authController),
+  },
+  {
+    path: '/change-password',
+    method: 'post',
+    validators: [verifyJWT, changePasswordValidator, validate],
+    handler: authController.changePassword.bind(authController),
   },
   {
     path: '/me',

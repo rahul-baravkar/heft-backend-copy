@@ -54,10 +54,13 @@ const emailValidator = [emailField]
 
 const tokenValidator = [tokenField]
 
+const changePasswordValidator = [passwordField, confirmPasswordField]
+
 export {
   registerValidator,
   passwordValidator,
   loginValidator,
   emailValidator,
   tokenValidator,
+  changePasswordValidator,
 }
