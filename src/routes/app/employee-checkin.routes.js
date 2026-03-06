@@ -35,6 +35,12 @@ const routeDefinitions = [
       employeeCheckinController
     ),
   },
+  {
+    path: '/analysis',
+    method: 'get',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: employeeCheckinController.analysis.bind(employeeCheckinController),
+  },
 ]
 
 routeDefinitions.forEach((route) => {
