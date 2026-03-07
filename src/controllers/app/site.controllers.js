@@ -69,6 +69,23 @@ class SiteController {
         )
       )
   }
+
+  async getSite(req, res) {
+    const { _id: userId } = req.user
+    const { siteId } = req.params
+
+    this.logger.info({
+      msg: 'GET_SITE',
+      siteId,
+      userId,
+    })
+
+    const site = await this.siteService.getSite({ query: { siteId } })
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, site, 'Site fetched successfully'))
+  }
 }
 
 export default SiteController

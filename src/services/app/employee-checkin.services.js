@@ -18,7 +18,7 @@ class EmployeeCheckinService {
       const params = []
 
       if (creation) {
-        conditions.push('DATE(creation) >= DATE(?)')
+        conditions.push('DATE(time) >= DATE(?)')
         params.push(creation)
       }
 
@@ -40,7 +40,7 @@ class EmployeeCheckinService {
           employee
         FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\`
         ${whereClause}
-        ORDER BY creation DESC
+        ORDER BY time DESC
         LIMIT ? OFFSET ?
       `
 

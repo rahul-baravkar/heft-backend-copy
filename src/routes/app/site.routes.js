@@ -36,6 +36,12 @@ const routeDefinitions = [
     validators: [verifyJWT, validate],
     handler: siteController.getEmployeeAssignment.bind(siteController),
   },
+  {
+    path: '/:siteId',
+    method: 'get',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: siteController.getSite.bind(siteController),
+  },
 ]
 
 routeDefinitions.forEach((route) => {

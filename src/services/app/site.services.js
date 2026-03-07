@@ -71,6 +71,23 @@ class SiteService {
     }
   }
 
+  async getSite({ query }) {
+    try {
+      let { siteId } = query
+
+      const siteQuery = `
+          SELECT name, city, site_name, longitude, latitude, location, address, creation, state
+          FROM \`${ERP_NEXT_DB_TABLE_NAME.SITES}\`
+          WHERE name = ?
+        `
+      const siteDetail = await this.model.executeQuery(siteQuery, [siteId])
+
+      return siteDetail
+    } catch (error) {
+      throw error
+    }
+  }
+
   async siteEmployeeMapping({ query }) {
     try {
       let { page = 1, limit = 10, site } = query
@@ -126,19 +143,11 @@ class SiteService {
         LIMIT ? OFFSET ?
       `
 
-      const siteQuery = `
-          SELECT name, city, site_name, longitude, latitude, location, address, creation, state
-          FROM \`${ERP_NEXT_DB_TABLE_NAME.SITES}\`
-          WHERE name = ?
-        `
-
       const rows = await this.model.executeQuery(dataQuery, [
         ...params,
         limit,
         offset,
       ])
-
-      const siteDetail = await this.model.executeQuery(siteQuery, [site])
 
       const countQuery = `
         SELECT COUNT(*) AS total
@@ -161,7 +170,6 @@ class SiteService {
           totalPages: Math.ceil(total / limit),
           count: rows.length,
         },
-        site: siteDetail,
         data: rows,
       }
     } catch (error) {
