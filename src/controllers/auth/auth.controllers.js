@@ -362,6 +362,18 @@ class AuthController {
         }
         const heftUser = await this.userService.create(heftUserData)
 
+        if (user.siteId) {
+          const siteData = {
+            site: user.siteId,
+            employee: erpEmployee.name,
+            equipment: user.equipmentId,
+          }
+          await apiClient.post('/post-doc', {
+            doctype: 'Site Employee Mapping',
+            data: siteData,
+          })
+        }
+
         result.success.push({
           email: user.email,
           erpUser,
