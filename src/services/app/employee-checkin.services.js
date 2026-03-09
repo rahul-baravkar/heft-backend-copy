@@ -226,78 +226,23 @@ class EmployeeCheckinService {
     }
   }
 
-  async employeeCheckinAnalysis01() {
-    const sql = `
-      SELECT 
-          e.name AS employee_id,
-          e.employee_name,
-          DATE(ec.time) AS date,
-          ec.log_type
-      FROM \`tabEmployee\` e
-      LEFT JOIN \`tabEmployee Checkin\` ec 
-          ON ec.employee = e.name
-          AND ec.time >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
-          AND ec.time < DATE_FORMAT(CURDATE() + INTERVAL 1 MONTH, '%Y-%m-01')
-      ORDER BY e.employee_name, ec.time
-    `
-
-    const rows = await this.model.executeQuery(sql)
-
-    const month = new Date().getMonth()
-    const year = new Date().getFullYear()
-
-    const daysInMonth = new Date(year, month + 1, 0).getDate()
-
-    const employees = {}
-
-    for (const row of rows) {
-      if (!employees[row.employee_id]) {
-        employees[row.employee_id] = {
-          employeeName: row.employee_name,
-          records: [],
-          totalIn: 0,
-          totalOut: 0,
-        }
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const date = new Date(year, month, d)
-
-          employees[row.employee_id].records.push({
-            date: date.toLocaleDateString('en-GB', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            }),
-            in: 'No',
-            out: 'No',
-          })
-        }
-      }
-
-      if (row.date) {
-        const dayIndex = new Date(row.date).getDate() - 1
-        const record = employees[row.employee_id].records[dayIndex]
-
-        if (row.log_type === 'IN') {
-          record.in = 'Yes'
-          employees[row.employee_id].totalIn++
-        }
-
-        if (row.log_type === 'OUT') {
-          record.out = 'Yes'
-          employees[row.employee_id].totalOut++
-        }
-      }
-    }
-
-    return Object.values(employees)
-  }
-
   async employeeCheckinAnalysis({ query }) {
     const page = Number(query.page) || 1
     const limit = Number(query.limit) || 10
     const offset = (page - 1) * limit
     const search = query.search || ''
+
+    const now = new Date()
+
+    const startDate = query.date
+      ? new Date(query.date)
+      : new Date(now.getFullYear(), now.getMonth(), 1)
+
+    const endDate = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth() + 1,
+      0
+    )
 
     await this.model.executeQuery(`SET time_zone = '+05:30'`)
 
@@ -309,7 +254,7 @@ class EmployeeCheckinService {
       params.push(`%${search}%`)
     }
 
-    // Step 1: Paginate employees only (no checkin join here)
+    // Step 1: Fetch employees (paginated)
     const employeesSql = `
       SELECT 
           e.name AS employee_id,
@@ -322,18 +267,20 @@ class EmployeeCheckinService {
       ORDER BY e.employee_name
       LIMIT ? OFFSET ?
     `
+
     const employeeRows = await this.model.executeQuery(employeesSql, [
       ...params,
       limit,
       offset,
     ])
 
-    // Step 2: Count total employees for pagination
+    // Step 2: Count employees for pagination
     const countSql = `
       SELECT COUNT(*) as total 
       FROM \`tabEmployee\` e
       ${searchCondition}
     `
+
     const [{ total }] = await this.model.executeQuery(countSql, params)
 
     if (employeeRows.length === 0) {
@@ -348,7 +295,7 @@ class EmployeeCheckinService {
       }
     }
 
-    // Step 3: Fetch checkins only for current page's employees
+    // Step 3: Fetch checkins for selected employees
     const employeeIds = employeeRows.map((e) => e.employee_id)
     const placeholders = employeeIds.map(() => '?').join(', ')
 
@@ -362,28 +309,38 @@ class EmployeeCheckinService {
       FROM \`tabEmployee Checkin\` ec
       LEFT JOIN \`tabEquipments\` eq ON ec.equipment = eq.name
       WHERE ec.employee IN (${placeholders})
-        AND ec.time >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
-        AND ec.time < DATE_FORMAT(CURDATE() + INTERVAL 1 MONTH, '%Y-%m-01')
+        AND ec.time >= ?
+        AND ec.time < DATE_ADD(?, INTERVAL 1 DAY)
       ORDER BY ec.employee, ec.time
     `
-    const checkinRows = await this.model.executeQuery(checkinSql, employeeIds)
 
-    // Step 4: Build checkin lookup map  { employee_id -> [checkin rows] }
+    const checkinRows = await this.model.executeQuery(checkinSql, [
+      ...employeeIds,
+      startDate,
+      endDate,
+    ])
+
+    // Step 4: Build checkin lookup
     const checkinMap = {}
+
     for (const row of checkinRows) {
       if (!checkinMap[row.employee]) checkinMap[row.employee] = []
       checkinMap[row.employee].push(row)
     }
 
-    // Step 5: Build final response
-    const month = new Date().getMonth()
-    const year = new Date().getFullYear()
+    // Step 5: Prepare month metadata
+    const month = startDate.getMonth()
+    const year = startDate.getFullYear()
+
     const daysInMonth = new Date(year, month + 1, 0).getDate()
 
+    // Step 6: Build response
     const data = employeeRows.map((emp) => {
       const records = []
+
       for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(year, month, d)
+
         records.push({
           date: date.toLocaleDateString('en-GB', {
             day: 'numeric',
@@ -401,18 +358,23 @@ class EmployeeCheckinService {
       let equipmentName = null
 
       const empCheckins = checkinMap[emp.employee_id] || []
+
       for (const row of empCheckins) {
-        if (!equipmentName && row.equipment_name)
+        if (!equipmentName && row.equipment_name) {
           equipmentName = row.equipment_name
+        }
 
         if (row.day_index) {
           const dayIndex = row.day_index - 1
           const record = records[dayIndex]
 
+          if (!record) continue
+
           if (row.log_type === 'IN') {
             record.in = 'Yes'
             totalIn++
           }
+
           if (row.log_type === 'OUT') {
             record.out = 'Yes'
             totalOut++
@@ -434,7 +396,12 @@ class EmployeeCheckinService {
     })
 
     return {
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
       data,
     }
   }
