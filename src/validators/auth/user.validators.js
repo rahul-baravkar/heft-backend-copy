@@ -44,11 +44,24 @@ export const phoneNumberValidator = [
     .withMessage('Phone number must be exactly 10 digits'),
 ]
 
+const optionalEmailField = body('email')
+  .trim()
+  .optional()
+  .isEmail()
+  .withMessage('Email is invalid')
+
 const registerValidator = [emailField, nameField]
 
 const passwordValidator = [passwordField, confirmPasswordField, tokenField]
 
 const loginValidator = [phoneNumberValidator, passwordField]
+
+const userRequestValidator = [
+  phoneNumberValidator,
+  passwordField,
+  optionalEmailField,
+  nameField,
+]
 
 const emailValidator = [emailField]
 
@@ -63,4 +76,5 @@ export {
   emailValidator,
   tokenValidator,
   changePasswordValidator,
+  userRequestValidator,
 }

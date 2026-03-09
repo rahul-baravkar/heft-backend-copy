@@ -1,8 +1,8 @@
 import apiClient from './shared/api-client.services.js'
-export { apiClient }
 
 import UserService from './auth/user.services.js'
 import EmployeeService from './auth/employee.services.js'
+import UserRequestService from './auth/user-request.services.js'
 
 import HashService from './shared/hash.services.js'
 import TokenService from './shared/token.services.js'
@@ -14,7 +14,9 @@ import EmployeeCheckinService from './app/employee-checkin.services.js'
 import EquipmentService from './app/equipment.services.js'
 import SiteService from './app/site.services.js'
 
-export { UserService, EmployeeService }
+export { apiClient }
+
+export { UserService, EmployeeService, UserRequestService }
 
 export {
   TokenService,

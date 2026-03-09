@@ -22,6 +22,7 @@ import {
   equipmentRoutes,
   siteRoutes,
   doctypeRoutes,
+  userRequestRoutes,
 } from './routes/index.js'
 
 class ServerApp {
@@ -132,6 +133,7 @@ class ServerApp {
     this.app.get('/auth/google/callback', this.googleCallback)
 
     this.app.use('/api/v1/auth', authRoutes)
+    this.app.use('/api/v1/user-request', userRequestRoutes)
     this.app.use('/api/v1/employee', employeeRoutes)
     this.app.use('/api/v1/employee-checkin', employeeCheckinRoutes)
     this.app.use('/api/v1/equipment', equipmentRoutes)
