@@ -40,6 +40,7 @@ class UserRequestService {
         },
       })
     }
+    pipeline.push({ $sort: { createdAt: -1 } })
     pipeline.push({
       $project: { fullName: 1, createdAt: 1, phoneNumber: 1, email: 1 },
     })
