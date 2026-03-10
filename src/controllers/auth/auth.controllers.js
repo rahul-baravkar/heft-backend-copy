@@ -12,6 +12,7 @@ import { apiClient } from '../../services/index.js'
 class AuthController {
   constructor(
     userService,
+    userRequestService,
     tokenService,
     hashService,
     notificationService,
@@ -20,6 +21,7 @@ class AuthController {
   ) {
     this.userService = userService
     this.tokenService = tokenService
+    this.userRequestService = userRequestService
     this.hashService = hashService
     this.notificationService = notificationService
     this.mailgenService = mailgenService
@@ -305,6 +307,10 @@ class AuthController {
 
     for (const user of users) {
       try {
+        if (user?.requestId) {
+          await this.userRequestService.deleteById(user.requestId)
+        }
+
         const erpUserData = {
           email: user.email,
           first_name: user.firstName,
@@ -358,7 +364,7 @@ class AuthController {
           employeeId: erpEmployee?.name,
           fullName: user.firstName + ' ' + user?.lastName,
           role: USER_ROLE.USER,
-          password: hashPassword,
+          password: user.password ? user.password : hashPassword,
         }
         const heftUser = await this.userService.create(heftUserData)
 

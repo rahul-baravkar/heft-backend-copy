@@ -15,6 +15,10 @@ class UserRequestService {
     return await this.model.create(data)
   }
 
+  async deleteById(id) {
+    return await this.model.deleteOne({ _id: id })
+  }
+
   async updateById(id, data) {
     return await this.model.findByIdAndUpdate(id, data, { new: true })
   }
@@ -42,7 +46,17 @@ class UserRequestService {
     }
     pipeline.push({ $sort: { createdAt: -1 } })
     pipeline.push({
-      $project: { fullName: 1, createdAt: 1, phoneNumber: 1, email: 1 },
+      $project: {
+        fullName: 1,
+        createdAt: 1,
+        phoneNumber: 1,
+        email: 1,
+        gender: 1,
+        dateOfJoining: 1,
+        dateOfBirth: 1,
+        employeeCode: 1,
+        password: 1,
+      },
     })
     return await this.model.aggregatePaginate(this.model.aggregate(pipeline), {
       page: parseInt(page),

@@ -18,6 +18,22 @@ const userRequestShecma = new Schema(
       required: [true, 'Phone number is required'],
       trim: true,
     },
+    gender: {
+      type: String,
+      required: [true, 'Gender is required'],
+    },
+    dateOfJoining: {
+      type: String,
+      required: [true, 'Date of joining is required'],
+    },
+    dateOfBirth: {
+      type: String,
+      required: [true, 'Date of birth is required'],
+    },
+    employeeCode: {
+      type: String,
+      default: null,
+    },
     password: { type: String, default: null },
   },
 

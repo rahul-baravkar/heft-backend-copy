@@ -1,7 +1,7 @@
 import express from 'express'
 
 import { logger } from '../../logger/index.js'
-import { UserModel } from '../../models/index.js'
+import { UserModel, UserRequestModel } from '../../models/index.js'
 import { asyncHandler } from '../../utils/index.js'
 import { USER_ROLE } from '../../constants/index.js'
 import { AuthController } from '../../controllers/index.js'
@@ -15,6 +15,7 @@ import {
   MailgenService,
   NotificationService,
   TokenService,
+  UserRequestService,
   UserService,
 } from '../../services/index.js'
 import {
@@ -32,9 +33,11 @@ const tokenService = new TokenService()
 const userService = new UserService(UserModel)
 const mailgenService = new MailgenService()
 const notificationService = new NotificationService()
+const userRequestService = new UserRequestService(UserRequestModel)
 
 const authController = new AuthController(
   userService,
+  userRequestService,
   tokenService,
   hashService,
   notificationService,
