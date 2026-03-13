@@ -146,6 +146,9 @@ class AuthController {
       if (user.imeiCode !== imeiCode) {
         throw new ApiError(400, 'IMEI code not matched. Please check.')
       }
+    } else {
+      if (user.role !== USER_ROLE.ADMIN)
+        throw new ApiError(403, 'Access to this app is not available for you.')
     }
 
     const accessToken = await this.tokenService.signToken({
