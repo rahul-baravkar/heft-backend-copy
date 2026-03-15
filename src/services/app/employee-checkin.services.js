@@ -75,16 +75,10 @@ class EmployeeCheckinService {
   }
 
   async attendance({ query }) {
-    const {
-      startDate,
-      endDate,
-      search = '',
-      equipment = '',
-      site = '',
-      page = 1,
-      limit = 10,
-    } = query
+    const { startDate, endDate, search = '', equipment = '', site = '' } = query
 
+    const page = Number(query.page) || 1
+    const limit = Number(query.limit) || 10
     const offset = (page - 1) * limit
 
     // Ensure MySQL session uses IST
@@ -149,7 +143,7 @@ class EmployeeCheckinService {
       LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
         ON eq.name = ec.equipment
   
-      JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` next_out
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE_CHECKIN}\` next_out
         ON next_out.employee = ec.employee
         AND next_out.log_type = 'OUT'
         AND next_out.time = (
@@ -219,8 +213,8 @@ class EmployeeCheckinService {
       data,
       pagination: {
         total,
-        page: Number(page),
-        limit: Number(limit),
+        page,
+        limit,
         totalPages: Math.ceil(total / limit),
       },
     }
