@@ -13,6 +13,7 @@ import NotificationService from './shared/notification.services.js'
 import EmployeeCheckinService from './app/employee-checkin.services.js'
 import EquipmentService from './app/equipment.services.js'
 import SiteService from './app/site.services.js'
+import CashPaymentService from './app/cash-payment.services.js'
 
 export { apiClient }
 
@@ -26,4 +27,4 @@ export {
   UploadService,
 }
 
-export { EmployeeCheckinService, EquipmentService, SiteService }
+export { EmployeeCheckinService, EquipmentService, SiteService, CashPaymentService }

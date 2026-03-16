@@ -23,6 +23,7 @@ import {
   siteRoutes,
   doctypeRoutes,
   userRequestRoutes,
+  cashPaymentRoutes,
 } from './routes/index.js'
 
 class ServerApp {
@@ -139,6 +140,7 @@ class ServerApp {
     this.app.use('/api/v1/equipment', equipmentRoutes)
     this.app.use('/api/v1/site', siteRoutes)
     this.app.use('/api/v1/doctype', doctypeRoutes)
+    this.app.use('/api/v1/cash-payment', cashPaymentRoutes)
 
     this.app.use(errorHandler)
   }

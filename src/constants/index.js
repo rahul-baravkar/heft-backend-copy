@@ -46,6 +46,7 @@ export const ERP_NEXT_DB_TABLE_NAME = {
   EQUIPMENTS: 'tabEquipments',
   EMPLOYEE_CHECKIN: 'tabEmployee Checkin',
   SITE_EMPLOYEE_MAAPING: 'tabSite Employee Mapping',
+  CASH_PAYMENTS: 'tabCash Payments',
 }
 
 export { MSG, URLS }
