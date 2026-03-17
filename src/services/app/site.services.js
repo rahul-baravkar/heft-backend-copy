@@ -90,7 +90,7 @@ class SiteService {
 
   async siteEmployeeMapping({ query }) {
     try {
-      let { page = 1, limit = 10, site } = query
+      let { page = 1, limit = 10, site, search } = query
 
       page = Number(page)
       limit = Number(limit)
@@ -104,6 +104,12 @@ class SiteService {
       if (site) {
         conditions.push('sem.site = ?')
         params.push(site)
+      }
+
+      // Filter by search (employee name or equipment name)
+      if (search) {
+        conditions.push('(e.employee_name LIKE ? OR eq.equipment_name LIKE ?)')
+        params.push(`%${search}%`, `%${search}%`)
       }
 
       const whereClause = conditions.length
