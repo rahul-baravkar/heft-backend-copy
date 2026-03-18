@@ -3,7 +3,7 @@ import express from 'express'
 import { logger } from '../../logger/index.js'
 import { asyncHandler } from '../../utils/index.js'
 import { dbManagerView } from '../../db/db-manager.js'
-import { SiteService } from '../../services/index.js'
+import { SiteService, UserService } from '../../services/index.js'
 import { SiteController } from '../../controllers/index.js'
 import {
   validate,
@@ -11,11 +11,13 @@ import {
   verifyPermission,
 } from '../../middlewares/index.js'
 import { USER_ROLE } from '../../constants/index.js'
+import { UserModel } from '../../models/index.js'
 
 const siteRoutes = express.Router()
 
 const siteService = new SiteService(dbManagerView)
-const siteController = new SiteController(siteService, logger)
+const userService = new UserService(UserModel)
+const siteController = new SiteController(siteService, userService, logger)
 
 const routeDefinitions = [
   {
@@ -35,6 +37,12 @@ const routeDefinitions = [
     method: 'get',
     validators: [verifyJWT, validate],
     handler: siteController.getEmployeeAssignment.bind(siteController),
+  },
+  {
+    path: '/employees',
+    method: 'get',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: siteController.getSiteEmployees.bind(siteController),
   },
   {
     path: '/:siteId',

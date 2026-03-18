@@ -183,6 +183,128 @@ class SiteService {
     }
   }
 
+  async getSiteEmployees({ query }) {
+    try {
+      let { page = 1, limit = 10, search, site } = query
+
+      page = Number(page)
+      limit = Number(limit)
+
+      const offset = (page - 1) * limit
+
+      const conditions = []
+      const params = []
+
+      if (site) {
+        conditions.push('sem.site = ?')
+        params.push(site)
+      }
+
+      if (search) {
+        conditions.push(
+          `(e.cell_number LIKE ? OR e.user_id LIKE ? OR e.employee_name LIKE ? OR e.name LIKE ? OR s.site_name LIKE ? OR eq.equipment_name LIKE ?)`
+        )
+        params.push(
+          `%${search}%`,
+          `%${search}%`,
+          `%${search}%`,
+          `%${search}%`,
+          `%${search}%`,
+          `%${search}%`
+        )
+      }
+
+      const whereClause = conditions.length
+        ? `WHERE ${conditions.join(' AND ')}`
+        : ''
+
+      const dataQuery = `
+        SELECT
+          sem.name AS mapping_id,
+          sem.creation,
+
+          e.name AS employee,
+          e.employee_name,
+          e.user_id,
+          e.cell_number,
+          e.custom_employee_code,
+          e.custom_distance_threshold_int,
+
+          s.name AS site_id,
+          s.site_name,
+          s.city,
+          s.state,
+          s.address,
+          s.longitude,
+          s.latitude,
+
+          eq.name AS equipment_id,
+          eq.equipment_name
+
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
+          ON sem.employee = e.name
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+          ON sem.site = s.name
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+          ON sem.equipment = eq.name
+
+        ${whereClause}
+
+        ORDER BY sem.creation DESC
+        LIMIT ? OFFSET ?
+      `
+
+      const rows = await this.model.executeQuery(dataQuery, [
+        ...params,
+        limit,
+        offset,
+      ])
+
+      const countQuery = `
+        SELECT COUNT(*) AS total
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
+          ON sem.employee = e.name
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+          ON sem.site = s.name
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+          ON sem.equipment = eq.name
+        ${whereClause}
+      `
+
+      const employeeCountQuery = `
+        SELECT COUNT(*) AS total
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\`
+      `
+
+      const [countResult, employeeCountResult] = await Promise.all([
+        this.model.executeQuery(countQuery, params),
+        this.model.executeQuery(employeeCountQuery, []),
+      ])
+
+      const total = countResult[0]?.total || 0
+      const employeeTotal = employeeCountResult[0]?.total || 0
+
+      return {
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+          count: rows.length,
+        },
+        employeeTotal,
+        data: rows,
+      }
+    } catch (error) {
+      throw error
+    }
+  }
+
   async getLatestEmployeeAssignment({ query }) {
     try {
       const { employee } = query

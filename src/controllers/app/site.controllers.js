@@ -1,8 +1,9 @@
 import { ApiResponse } from '../../utils/index.js'
 
 class SiteController {
-  constructor(siteService, logger) {
+  constructor(siteService, userService, logger) {
     this.siteService = siteService
+    this.userService = userService
     this.logger = logger
   }
 
@@ -68,6 +69,73 @@ class SiteController {
           'Employee equipment assignment fetched successfully'
         )
       )
+  }
+
+  async getSiteEmployees(req, res) {
+    const { _id: userId } = req.user
+    const query = req.query
+
+    this.logger.info({
+      msg: 'GET_SITE_EMPLOYEES',
+      query,
+      userId,
+    })
+
+    const [list, dbUserCount] = await Promise.all([
+      this.siteService.getSiteEmployees({ query }),
+      this.userService.getDocCount(),
+    ])
+
+    const employeeIds = list.data.map((row) => row.employee)
+
+    const dbUsers =
+      await this.userService.getUserListWithEmployeeIds(employeeIds)
+
+    const result = list.data.map((row) => {
+      const user = dbUsers.find((u) => u.employeeId === row.employee)
+      return {
+        ...user,
+        employeeId: row.employee,
+        fullName: row.employee_name,
+        email: row.user_id,
+        phoneNumber: row.cell_number,
+        locationThreshold: row.custom_distance_threshold_int,
+        employeeCode: row.custom_employee_code,
+        mappingId: row.mapping_id,
+        isHeftUser: !!user,
+        site: {
+          siteId: row.site_id,
+          siteName: row.site_name,
+          city: row.city,
+          state: row.state,
+          address: row.address,
+          longitude: row.longitude,
+          latitude: row.latitude,
+        },
+        equipment: {
+          equipmentId: row.equipment_id,
+          equipmentName: row.equipment_name,
+        },
+      }
+    })
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          employee: result,
+          pagination: {
+            ...list.pagination,
+          },
+          statistics: {
+            total: list.employeeTotal,
+            pending: Math.max(list.employeeTotal - dbUserCount, 0),
+            accepted: dbUserCount,
+          },
+        },
+        'Site employees fetched successfully'
+      )
+    )
   }
 
   async getSite(req, res) {
