@@ -67,6 +67,25 @@ class EquipmentService {
       throw error
     }
   }
+  async analytics() {
+    try {
+      const query = `
+        SELECT
+          COUNT(*) AS total_equipment,
+          SUM(capacity) AS total_capacity
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\`
+      `
+
+      const result = await this.model.executeQuery(query)
+
+      return {
+        totalEquipment: result[0]?.total_equipment || 0,
+        totalCapacity: result[0]?.total_capacity || 0,
+      }
+    } catch (error) {
+      throw error
+    }
+  }
 }
 
 export default EquipmentService

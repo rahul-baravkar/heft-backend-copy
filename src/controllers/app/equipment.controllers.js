@@ -22,6 +22,22 @@ class EquipmentController {
       .status(200)
       .json(new ApiResponse(200, list, 'Equipment list fetched successfully'))
   }
+  async analytics(req, res) {
+    const { _id: userId } = req.user
+
+    this.logger.info({
+      msg: 'EQUIPMENT_ANALYTICS',
+      userId,
+    })
+
+    const data = await this.equipmentService.analytics()
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, data, 'Equipment analytics fetched successfully')
+      )
+  }
 }
 
 export default EquipmentController
