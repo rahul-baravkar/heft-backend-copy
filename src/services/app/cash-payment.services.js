@@ -15,7 +15,7 @@ class CashPaymentService {
         equipment,
         raisedAmountMin,
         raisedAmountMax,
-        isSecondApproval,
+        status,
       } = query
 
       page = Number(page)
@@ -51,8 +51,9 @@ class CashPaymentService {
         params.push(Number(raisedAmountMax))
       }
 
-      if (isSecondApproval === 'true' || isSecondApproval === true) {
-        conditions.push('cp.first_approval IS NOT NULL')
+      if (status) {
+        conditions.push('cp.status = ?')
+        params.push(status)
       }
 
       const whereClause = conditions.length
