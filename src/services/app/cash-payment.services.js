@@ -13,6 +13,8 @@ class CashPaymentService {
         site,
         employee,
         equipment,
+        date_from,
+        date_to,
         raisedAmountMin,
         raisedAmountMax,
         status,
@@ -54,6 +56,16 @@ class CashPaymentService {
       if (status) {
         conditions.push('cp.status = ?')
         params.push(status)
+      }
+
+      if (date_from) {
+        conditions.push('cp.raised_date >= ?')
+        params.push(date_from)
+      }
+
+      if (date_to) {
+        conditions.push('cp.raised_date <= ?')
+        params.push(date_to)
       }
 
       const whereClause = conditions.length
