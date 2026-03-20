@@ -185,6 +185,71 @@ class CashPaymentService {
       throw error
     }
   }
+
+  async exportList() {
+    try {
+      const dataQuery = `
+        SELECT
+          cp.name,
+          cp.docstatus,
+          cp.raised_date,
+          cp.purpose,
+          cp.approval_type,
+          cp.raised_amount,
+          cp.approved_amount,
+          cp.status,
+          cp.first_approval,
+          cp.second_approval,
+
+          s.site_name,
+
+          e.employee_name,
+
+          eq.equipment_name
+
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.CASH_PAYMENTS}\` cp
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+          ON cp.site = s.name
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
+          ON cp.employee = e.name
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+          ON cp.equipment = eq.name
+
+        ORDER BY cp.creation DESC
+      `
+
+      const rows = await this.model.executeQuery(dataQuery) || []
+
+      return rows.map((row) => ({
+        payment: {
+          name: row.name,
+          docstatus: row.docstatus,
+          raised_date: row.raised_date,
+          purpose: row.purpose,
+          approval_type: row.approval_type,
+          raised_amount: row.raised_amount,
+          approved_amount: row.approved_amount,
+          status: row.status,
+          first_approval: row.first_approval,
+          second_approval: row.second_approval,
+        },
+        site: {
+          site_name: row.site_name,
+        },
+        employee: {
+          employee_name: row.employee_name,
+        },
+        equipment: {
+          equipment_name: row.equipment_name,
+        },
+      }))
+    } catch (error) {
+      throw error
+    }
+  }
 }
 
 export default CashPaymentService
