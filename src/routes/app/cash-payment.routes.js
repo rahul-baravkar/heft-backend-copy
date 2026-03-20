@@ -22,6 +22,12 @@ const routeDefinitions = [
     validators: [verifyJWT, validate],
     handler: cashPaymentController.list.bind(cashPaymentController),
   },
+  {
+    path: '/export',
+    method: 'get',
+    validators: [verifyJWT, validate],
+    handler: cashPaymentController.export.bind(cashPaymentController),
+  },
 ]
 
 routeDefinitions.forEach((route) => {
