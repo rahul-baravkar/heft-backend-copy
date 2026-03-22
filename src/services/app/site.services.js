@@ -117,9 +117,10 @@ class SiteService {
         : ''
 
       const dataQuery = `
-        SELECT 
+        SELECT
           sem.name,
           sem.creation,
+          sem.custom_active,
 
           s.name AS site_id,
           s.site_name,
@@ -128,10 +129,10 @@ class SiteService {
 
           e.name AS employee_id,
           e.employee_name,
-  
+
           eq.name AS equipment_id,
           eq.equipment_name
-  
+
         FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
   
         LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s 
@@ -222,6 +223,7 @@ class SiteService {
         SELECT
           sem.name AS mapping_id,
           sem.creation,
+          sem.custom_active,
 
           e.name AS employee,
           e.employee_name,
