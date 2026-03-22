@@ -45,6 +45,12 @@ const routeDefinitions = [
     handler: siteController.getSiteEmployees.bind(siteController),
   },
   {
+    path: '/mapping',
+    method: 'get',
+    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    handler: siteController.getMappingByEmployeeAndSite.bind(siteController),
+  },
+  {
     path: '/:siteId',
     method: 'get',
     validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],

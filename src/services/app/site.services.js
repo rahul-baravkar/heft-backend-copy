@@ -305,6 +305,77 @@ class SiteService {
     }
   }
 
+  async getMappingByEmployeeAndSite({ query }) {
+    try {
+      const { employee, site } = query
+
+      if (!employee) {
+        throw new Error('Employee is required')
+      }
+
+      const conditions = [
+        'sem.employee = ?',
+        '(sem.custom_active IS NULL OR sem.custom_active != 1)',
+      ]
+      const params = [employee]
+
+      if (site) {
+        conditions.push('sem.site = ?')
+        params.push(site)
+      }
+
+      const whereClause = `WHERE ${conditions.join(' AND ')}`
+
+      const mappingQuery = `
+        SELECT
+          sem.name,
+          sem.creation,
+
+          s.name AS site_id,
+          s.site_name,
+          s.city,
+          s.state,
+          s.address,
+          s.longitude,
+          s.latitude,
+
+          e.name AS employee_id,
+          e.employee_name,
+          e.user_id,
+          e.cell_number,
+          e.custom_employee_code,
+          e.custom_distance_threshold_int,
+
+          eq.name AS equipment_id,
+          eq.equipment_name
+
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+          ON sem.site = s.name
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
+          ON sem.employee = e.name
+
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+          ON sem.equipment = eq.name
+
+        ${whereClause}
+
+        ORDER BY sem.creation DESC
+      `
+
+      const result = await this.model.executeQuery(mappingQuery, params)
+
+      return {
+        success: true,
+        data: result,
+      }
+    } catch (error) {
+      throw error
+    }
+  }
+
   async getLatestEmployeeAssignment({ query }) {
     try {
       const { employee } = query

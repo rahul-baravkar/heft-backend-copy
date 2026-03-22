@@ -138,6 +138,25 @@ class SiteController {
     )
   }
 
+  async getMappingByEmployeeAndSite(req, res) {
+    const { _id: userId } = req.user
+    const query = req.query
+
+    this.logger.info({
+      msg: 'GET_MAPPING_BY_EMPLOYEE_AND_SITE',
+      query,
+      userId,
+    })
+
+    const result = await this.siteService.getMappingByEmployeeAndSite({ query })
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, result, 'Site employee mapping fetched successfully')
+      )
+  }
+
   async getSite(req, res) {
     const { _id: userId } = req.user
     const { siteId } = req.params
