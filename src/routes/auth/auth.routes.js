@@ -49,13 +49,13 @@ const routeDefinitions = [
   {
     path: '/:userId',
     method: 'put',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: authController.update.bind(authController),
   },
   {
     path: '/',
     method: 'post',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: authController.create.bind(authController),
   },
   {
@@ -91,7 +91,7 @@ const routeDefinitions = [
   {
     path: '/bulk',
     method: 'post',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: authController.bulk.bind(authController),
   },
 ]

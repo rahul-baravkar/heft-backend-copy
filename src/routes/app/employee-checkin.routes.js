@@ -30,7 +30,7 @@ const routeDefinitions = [
   {
     path: '/attendance',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: employeeCheckinController.attendance.bind(
       employeeCheckinController
     ),
@@ -38,7 +38,7 @@ const routeDefinitions = [
   {
     path: '/analysis',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: employeeCheckinController.analysis.bind(employeeCheckinController),
   },
 ]

@@ -2,7 +2,11 @@ import MSG from './msg.js'
 import URLS from './urls.js'
 
 export const NODE_ENV = { PRODUCTION: 'production', DEVELOPMENT: 'development' }
-export const USER_ROLE = { ADMIN: 'Admin', USER: 'User' }
+export const USER_ROLE = {
+  SUPER_ADMIN: 'Super Admin',
+  ADMIN: 'Admin',
+  USER: 'User',
+}
 export const ERROR_MESSAGE = {
   NETWORK_ERROR: 'Unable to connect. Please check your internet connection.',
   NETWORK_TIMEOUT: 'Request timed out. Please try again.',

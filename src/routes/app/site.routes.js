@@ -23,13 +23,13 @@ const routeDefinitions = [
   {
     path: '/',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: siteController.list.bind(siteController),
   },
   {
     path: '/site-employee-mapping',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: siteController.siteEmployeeMapping.bind(siteController),
   },
   {
@@ -41,19 +41,19 @@ const routeDefinitions = [
   {
     path: '/employees',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: siteController.getSiteEmployees.bind(siteController),
   },
   {
     path: '/mapping',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: siteController.getMappingByEmployeeAndSite.bind(siteController),
   },
   {
     path: '/:siteId',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: siteController.getSite.bind(siteController),
   },
 ]

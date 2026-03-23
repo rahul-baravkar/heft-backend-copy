@@ -34,7 +34,7 @@ const routeDefinitions = [
   {
     path: '/',
     method: 'get',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.ADMIN]), validate],
+    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
     handler: userRequestController.list.bind(userRequestController),
   },
 ]
