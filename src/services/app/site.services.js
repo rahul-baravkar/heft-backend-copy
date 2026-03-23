@@ -97,7 +97,7 @@ class SiteService {
 
       const offset = (page - 1) * limit
 
-      const conditions = []
+      const conditions = ['sem.custom_active = 0']
       const params = []
 
       // Filter by site
@@ -112,9 +112,7 @@ class SiteService {
         params.push(`%${search}%`, `%${search}%`)
       }
 
-      const whereClause = conditions.length
-        ? `WHERE ${conditions.join(' AND ')}`
-        : ''
+      const whereClause = `WHERE ${conditions.join(' AND ')}`
 
       const dataQuery = `
         SELECT
@@ -243,10 +241,10 @@ class SiteService {
           eq.name AS equipment_id,
           eq.equipment_name
 
-        FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
 
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
-          ON sem.employee = e.name
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+          ON sem.employee = e.name AND sem.custom_active = 0
 
         LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
           ON sem.site = s.name
@@ -256,7 +254,7 @@ class SiteService {
 
         ${whereClause}
 
-        ORDER BY sem.creation DESC
+        ORDER BY e.creation DESC
         LIMIT ? OFFSET ?
       `
 
@@ -268,9 +266,9 @@ class SiteService {
 
       const countQuery = `
         SELECT COUNT(*) AS total
-        FROM \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
-          ON sem.employee = e.name
+        FROM \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
+        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITE_EMPLOYEE_MAAPING}\` sem
+          ON sem.employee = e.name AND sem.custom_active = 0
         LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
           ON sem.site = s.name
         LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
@@ -317,7 +315,7 @@ class SiteService {
 
       const conditions = [
         'sem.employee = ?',
-        '(sem.custom_active IS NULL OR sem.custom_active != 1)',
+        'sem.custom_active = 0',
       ]
       const params = [employee]
 
@@ -421,6 +419,7 @@ class SiteService {
           ON sem.equipment = eq.name
   
         WHERE sem.employee = ?
+        AND sem.custom_active = 0
         ORDER BY sem.creation DESC
         LIMIT 1
       `
