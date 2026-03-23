@@ -186,42 +186,100 @@ class CashPaymentService {
     }
   }
 
-  async exportList() {
+  async exportList({ query }) {
     try {
+      let {
+        site,
+        employee,
+        equipment,
+        date_from,
+        date_to,
+        raisedAmountMin,
+        raisedAmountMax,
+        status,
+      } = query
+
+      const conditions = []
+      const params = []
+
+      if (site) {
+        conditions.push('cp.site = ?')
+        params.push(site)
+      }
+
+      if (employee) {
+        conditions.push('cp.employee = ?')
+        params.push(employee)
+      }
+
+      if (equipment) {
+        conditions.push('cp.equipment = ?')
+        params.push(equipment)
+      }
+
+      if (raisedAmountMin !== undefined && raisedAmountMin !== '') {
+        conditions.push('cp.raised_amount >= ?')
+        params.push(Number(raisedAmountMin))
+      }
+
+      if (raisedAmountMax !== undefined && raisedAmountMax !== '') {
+        conditions.push('cp.raised_amount <= ?')
+        params.push(Number(raisedAmountMax))
+      }
+
+      if (status) {
+        conditions.push('cp.status = ?')
+        params.push(status)
+      }
+
+      if (date_from) {
+        conditions.push('cp.raised_date >= ?')
+        params.push(date_from)
+      }
+
+      if (date_to) {
+        conditions.push('cp.raised_date <= ?')
+        params.push(date_to)
+      }
+
+      const whereClause = conditions.length
+        ? `WHERE ${conditions.join(' AND ')}`
+        : ''
+
       const dataQuery = `
-        SELECT
-          cp.name,
-          cp.docstatus,
-          cp.raised_date,
-          cp.purpose,
-          cp.approval_type,
-          cp.raised_amount,
-          cp.approved_amount,
-          cp.status,
-          cp.first_approval,
-          cp.second_approval,
+      SELECT
+        cp.name,
+        cp.docstatus,
+        cp.raised_date,
+        cp.purpose,
+        cp.approval_type,
+        cp.raised_amount,
+        cp.approved_amount,
+        cp.status,
+        cp.first_approval,
+        cp.second_approval,
 
-          s.site_name,
+        s.site_name,
+        e.employee_name,
+        eq.equipment_name
 
-          e.employee_name,
+      FROM \`${ERP_NEXT_DB_TABLE_NAME.CASH_PAYMENTS}\` cp
 
-          eq.equipment_name
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
+        ON cp.site = s.name
 
-        FROM \`${ERP_NEXT_DB_TABLE_NAME.CASH_PAYMENTS}\` cp
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
+        ON cp.employee = e.name
 
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s
-          ON cp.site = s.name
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
+        ON cp.equipment = eq.name
 
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EMPLOYEE}\` e
-          ON cp.employee = e.name
+      ${whereClause}
 
-        LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.EQUIPMENTS}\` eq
-          ON cp.equipment = eq.name
+      ORDER BY cp.creation DESC
+    `
 
-        ORDER BY cp.creation DESC
-      `
-
-      const rows = await this.model.executeQuery(dataQuery) || []
+      const rows = (await this.model.executeQuery(dataQuery, params)) || []
 
       return rows.map((row) => ({
         payment: {
