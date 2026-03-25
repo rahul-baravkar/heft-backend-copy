@@ -316,11 +316,14 @@ class EmployeeCheckinService {
       SELECT
           ec.employee,
           eq.equipment_name,
+          ec.site,
+          s.site_name,
           DATE_FORMAT(ec.time, '%Y-%m-%d') AS date,
           DAY(ec.time) AS day_index,
           ec.log_type
       FROM \`tabEmployee Checkin\` ec
       LEFT JOIN \`tabEquipments\` eq ON ec.equipment = eq.name
+      LEFT JOIN \`${ERP_NEXT_DB_TABLE_NAME.SITES}\` s ON s.name = ec.site
       WHERE ec.employee IN (${placeholders})
         AND ec.time >= ?
         AND ec.time < DATE_ADD(?, INTERVAL 1 DAY)
@@ -369,12 +372,18 @@ class EmployeeCheckinService {
       let totalIn = 0
       let totalOut = 0
       let equipmentName = null
+      let siteName = null
+      let siteDisplayName = null
 
       const empCheckins = checkinMap[emp.employee_id] || []
 
       for (const row of empCheckins) {
         if (!equipmentName && row.equipment_name) {
           equipmentName = row.equipment_name
+        }
+        if (!siteName && row.site) {
+          siteName = row.site
+          siteDisplayName = row.site_name
         }
 
         if (row.day_index) {
@@ -402,6 +411,8 @@ class EmployeeCheckinService {
         phoneNumber: emp.cell_number,
         email: emp.user_id,
         equipmentName,
+        site: siteName,
+        siteName: siteDisplayName,
         records,
         totalIn,
         totalOut,
