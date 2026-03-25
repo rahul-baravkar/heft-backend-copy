@@ -225,6 +225,7 @@ class EmployeeCheckinService {
     const limit = Number(query.limit) || 10
     const offset = (page - 1) * limit
     const search = query.search || ''
+    const site = query.site
 
     const now = new Date()
 
@@ -241,23 +242,38 @@ class EmployeeCheckinService {
     await this.model.executeQuery(`SET time_zone = '+05:30'`)
 
     const params = []
-    let searchCondition = ''
+    const conditions = []
 
     if (search) {
-      searchCondition = `WHERE e.employee_name LIKE ?`
+      conditions.push(`e.employee_name LIKE ?`)
       params.push(`%${search}%`)
     }
 
+    if (site && site !== 'all') {
+      conditions.push(`EXISTS (
+        SELECT 1 FROM \`tabEmployee Checkin\` ec_s
+        WHERE ec_s.employee = e.name
+          AND BINARY TRIM(ec_s.site) = TRIM(?)
+          AND ec_s.time >= ?
+          AND ec_s.time < DATE_ADD(?, INTERVAL 1 DAY)
+      )`)
+      params.push(site.trim(), startDate, endDate)
+    }
+
+    const whereClause = conditions.length
+      ? `WHERE ${conditions.join(' AND ')}`
+      : ''
+
     // Step 1: Fetch employees (paginated)
     const employeesSql = `
-      SELECT 
+      SELECT
           e.name AS employee_id,
           e.employee_name,
           e.cell_number,
           e.custom_employee_code,
           e.user_id
       FROM \`tabEmployee\` e
-      ${searchCondition}
+      ${whereClause}
       ORDER BY e.employee_name
       LIMIT ? OFFSET ?
     `
@@ -270,9 +286,9 @@ class EmployeeCheckinService {
 
     // Step 2: Count employees for pagination
     const countSql = `
-      SELECT COUNT(*) as total 
+      SELECT COUNT(*) as total
       FROM \`tabEmployee\` e
-      ${searchCondition}
+      ${whereClause}
     `
 
     const [{ total }] = await this.model.executeQuery(countSql, params)
@@ -293,8 +309,11 @@ class EmployeeCheckinService {
     const employeeIds = employeeRows.map((e) => e.employee_id)
     const placeholders = employeeIds.map(() => '?').join(', ')
 
+    const checkinSiteCondition =
+      site && site !== 'all' ? `AND BINARY TRIM(ec.site) = TRIM(?)` : ''
+
     const checkinSql = `
-      SELECT 
+      SELECT
           ec.employee,
           eq.equipment_name,
           DATE_FORMAT(ec.time, '%Y-%m-%d') AS date,
@@ -305,14 +324,14 @@ class EmployeeCheckinService {
       WHERE ec.employee IN (${placeholders})
         AND ec.time >= ?
         AND ec.time < DATE_ADD(?, INTERVAL 1 DAY)
+        ${checkinSiteCondition}
       ORDER BY ec.employee, ec.time
     `
 
-    const checkinRows = await this.model.executeQuery(checkinSql, [
-      ...employeeIds,
-      startDate,
-      endDate,
-    ])
+    const checkinParams = [...employeeIds, startDate, endDate]
+    if (site && site !== 'all') checkinParams.push(site.trim())
+
+    const checkinRows = await this.model.executeQuery(checkinSql, checkinParams)
 
     // Step 4: Build checkin lookup
     const checkinMap = {}
