@@ -226,6 +226,7 @@ class EmployeeCheckinService {
     const offset = (page - 1) * limit
     const search = query.search || ''
     const site = query.site
+    const equipment = query.equipment
 
     const now = new Date()
 
@@ -258,6 +259,17 @@ class EmployeeCheckinService {
           AND ec_s.time < DATE_ADD(?, INTERVAL 1 DAY)
       )`)
       params.push(site.trim(), startDate, endDate)
+    }
+
+    if (equipment && equipment !== 'all') {
+      conditions.push(`EXISTS (
+        SELECT 1 FROM \`tabEmployee Checkin\` ec_eq
+        WHERE ec_eq.employee = e.name
+          AND BINARY TRIM(ec_eq.equipment) = TRIM(?)
+          AND ec_eq.time >= ?
+          AND ec_eq.time < DATE_ADD(?, INTERVAL 1 DAY)
+      )`)
+      params.push(equipment.trim(), startDate, endDate)
     }
 
     const whereClause = conditions.length
@@ -311,6 +323,10 @@ class EmployeeCheckinService {
 
     const checkinSiteCondition =
       site && site !== 'all' ? `AND BINARY TRIM(ec.site) = TRIM(?)` : ''
+    const checkinEquipmentCondition =
+      equipment && equipment !== 'all'
+        ? `AND BINARY TRIM(ec.equipment) = TRIM(?)`
+        : ''
 
     const checkinSql = `
       SELECT
@@ -328,11 +344,13 @@ class EmployeeCheckinService {
         AND ec.time >= ?
         AND ec.time < DATE_ADD(?, INTERVAL 1 DAY)
         ${checkinSiteCondition}
+        ${checkinEquipmentCondition}
       ORDER BY ec.employee, ec.time
     `
 
     const checkinParams = [...employeeIds, startDate, endDate]
     if (site && site !== 'all') checkinParams.push(site.trim())
+    if (equipment && equipment !== 'all') checkinParams.push(equipment.trim())
 
     const checkinRows = await this.model.executeQuery(checkinSql, checkinParams)
 
