@@ -12,7 +12,15 @@ class DoctypeController {
    * Create Document
    */
   async createDoc(req, res) {
-    const data = req.body
+    let data = req.body
+
+    if (data.doctype === 'Cash Payments') {
+      const result = await apiClient.post('/classify-payment', {
+        reason: data.data.purpose,
+      })
+      const category = result?.data?.expense_category
+      data.data.account_head = category
+    }
 
     const response = await apiClient.post('/post-doc', {
       doctype: data.doctype,
