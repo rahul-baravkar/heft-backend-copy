@@ -17,6 +17,7 @@ class CashPaymentService {
         date_to,
         raisedAmountMin,
         raisedAmountMax,
+        accountHead,
         status,
       } = query
 
@@ -56,6 +57,11 @@ class CashPaymentService {
       if (status) {
         conditions.push('cp.status = ?')
         params.push(status)
+      }
+
+      if (accountHead) {
+        conditions.push('cp.account_head = ?')
+        params.push(accountHead)
       }
 
       if (date_from) {
@@ -196,6 +202,7 @@ class CashPaymentService {
         date_to,
         raisedAmountMin,
         raisedAmountMax,
+        accountHead,
         status,
       } = query
 
@@ -230,6 +237,11 @@ class CashPaymentService {
       if (status) {
         conditions.push('cp.status = ?')
         params.push(status)
+      }
+
+      if (accountHead) {
+        conditions.push('cp.account_head = ?')
+        params.push(accountHead)
       }
 
       if (date_from) {
