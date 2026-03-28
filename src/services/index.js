@@ -1,4 +1,5 @@
 import apiClient from './shared/api-client.services.js'
+import RabbitMQService from './shared/rabbitmq.services.js'
 
 import UserService from './auth/user.services.js'
 import EmployeeService from './auth/employee.services.js'
@@ -15,7 +16,7 @@ import EquipmentService from './app/equipment.services.js'
 import SiteService from './app/site.services.js'
 import CashPaymentService from './app/cash-payment.services.js'
 
-export { apiClient }
+export { apiClient, RabbitMQService }
 
 export { UserService, EmployeeService, UserRequestService }
 

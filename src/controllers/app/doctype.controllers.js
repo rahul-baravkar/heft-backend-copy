@@ -1,11 +1,13 @@
-import { apiClient } from '../../services/index.js'
+import { apiClient, RabbitMQService } from '../../services/index.js'
 import ApiError from '../../utils/api-error.js'
+import { TaskModel } from '../../models/index.js'
 
 class DoctypeController {
   constructor() {
     this.createDoc = this.createDoc.bind(this)
     this.updateDoc = this.updateDoc.bind(this)
     this.deleteDoc = this.deleteDoc.bind(this)
+    this.bulkCreate = this.bulk.bind(this)
   }
 
   /**
@@ -50,6 +52,23 @@ class DoctypeController {
       success: true,
       message: `${data.doctype} updated successfully`,
       data: response.data,
+    })
+  }
+
+  /**
+   * Bulk Create
+   */
+  async bulk(req, res) {
+    const { operation, payload } = req.body
+
+    const task = await TaskModel.create({ operation, payload })
+
+    await RabbitMQService.publish({ task_id: task._id.toString() })
+
+    return res.status(201).json({
+      success: true,
+      message: 'Bulk task created successfully',
+      data: { task_id: task._id },
     })
   }
 

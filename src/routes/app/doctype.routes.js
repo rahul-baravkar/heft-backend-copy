@@ -24,14 +24,32 @@ const routeDefinitions = [
   {
     path: '/delete',
     method: 'post',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
+    validators: [
+      verifyJWT,
+      verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]),
+      validate,
+    ],
     handler: doctypeController.deleteDoc.bind(doctypeController),
   },
   {
     path: '/update',
     method: 'post',
-    validators: [verifyJWT, verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]), validate],
+    validators: [
+      verifyJWT,
+      verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]),
+      validate,
+    ],
     handler: doctypeController.updateDoc.bind(doctypeController),
+  },
+  {
+    path: '/bulk',
+    method: 'post',
+    validators: [
+      verifyJWT,
+      verifyPermission([USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN]),
+      validate,
+    ],
+    handler: doctypeController.bulk.bind(doctypeController),
   },
 ]
 
