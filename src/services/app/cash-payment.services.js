@@ -103,6 +103,11 @@ class CashPaymentService {
 
           e.name AS employee_id,
           e.employee_name,
+          e.pan_number,
+          e.custom_aadhaar_number,
+          e.bank_name,
+          e.bank_ac_no,
+          e.ifsc_code,
 
           eq.name AS equipment_id,
           eq.equipment_name
@@ -170,6 +175,11 @@ class CashPaymentService {
         employee: {
           id: row.employee_id,
           employee_name: row.employee_name,
+          panNumber: row.pan_number,
+          aadhaarNumber: row.custom_aadhaar_number,
+          bankName: row.bank_name,
+          acNumber: row.bank_ac_no,
+          ifscCode: row.ifsc_code,
         },
         equipment: {
           id: row.equipment_id,
