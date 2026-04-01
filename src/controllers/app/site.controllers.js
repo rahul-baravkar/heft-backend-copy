@@ -103,6 +103,11 @@ class SiteController {
         employeeCode: row.custom_employee_code,
         mappingId: row.mapping_id,
         isHeftUser: !!user,
+        panNumber: row.pan_number,
+        aadhaarNumber: row.custom_aadhaar_number,
+        bankName: row.bank_name,
+        acNumber: row.bank_ac_no,
+        ifscCode: row.ifsc_code,
         site: {
           siteId: row.site_id,
           siteName: row.site_name,
@@ -153,7 +158,11 @@ class SiteController {
     return res
       .status(200)
       .json(
-        new ApiResponse(200, result, 'Site employee mapping fetched successfully')
+        new ApiResponse(
+          200,
+          result,
+          'Site employee mapping fetched successfully'
+        )
       )
   }
 

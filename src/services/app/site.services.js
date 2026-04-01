@@ -229,6 +229,11 @@ class SiteService {
           e.cell_number,
           e.custom_employee_code,
           e.custom_distance_threshold_int,
+          e.pan_number,
+          e.custom_aadhaar_number,
+          e.bank_name,
+          e.bank_ac_no,
+          e.ifsc_code,
 
           s.name AS site_id,
           s.site_name,
@@ -313,10 +318,7 @@ class SiteService {
         throw new Error('Employee is required')
       }
 
-      const conditions = [
-        'sem.employee = ?',
-        'sem.custom_active = 0',
-      ]
+      const conditions = ['sem.employee = ?', 'sem.custom_active = 0']
       const params = [employee]
 
       if (site) {
