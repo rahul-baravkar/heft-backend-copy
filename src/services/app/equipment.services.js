@@ -67,6 +67,7 @@ class EquipmentService {
       throw error
     }
   }
+  
   async analytics() {
     try {
       const query = `

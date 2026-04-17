@@ -17,6 +17,7 @@ const employeeRoutes = express.Router()
 
 const employeeService = new EmployeeService(dbManagerView)
 const userService = new UserService(UserModel)
+
 const employeeController = new EmployeeController(
   employeeService,
   userService,

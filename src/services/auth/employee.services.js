@@ -59,7 +59,7 @@ class EmployeeService {
       const total = countResult[0]?.total || 0
 
       return {
-        pagination: {
+        pagination: { 
           page: Number(page),
           limit: Number(limit),
           total,
